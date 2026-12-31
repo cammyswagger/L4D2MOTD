@@ -334,6 +334,12 @@ class Handler(BaseHTTPRequestHandler):
             if self.headers.get('Host')!=HOST:
                 return self.send_error(403)
             path=urlsplit(self.path).path
+            if path=='/skills.json':
+                docs = []
+                for skill in sorted((WEB/'skills').glob('*/SKILL.md')):
+                    if skill.resolve().is_relative_to(WEB.resolve()) and skill.stat().st_size <= 16384:
+                        docs.append(skill.read_text(encoding='utf-8-sig', errors='replace'))
+                return self.answer(docs)
             if path=='/api/state':
                 return self.answer(info(check_gpu=urlsplit(self.path).query=='gpu=1'))
             if path in ('/','/studio.css','/studio.js','/mark.svg','/director.js','/director.css','/workbench.css','/assistant.js','/montage.js'):

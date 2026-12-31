@@ -67,7 +67,7 @@
   $('chatGo').textContent=offline?'整理描述':'发送';
   if($('askGo'))$('askGo').textContent=offline?'整理描述':'发送';
   note(offline?'本地规则模板 · 免费，不调用对话模型。':
-   !state?.cloud?.[channel.value]?'尚未配置密钥。可在「配置密钥」中填写，或选本地模板。':
+   !state?.cloud?.[channel.value]?'尚未配置密钥。可在「配置密钥」中填写，或选本地技能。':
    model.value?'当前模型来自本机已保存选择或账号清单。可再读取清单或手填。':'请先读取模型清单或手填账号里实际可用的对话模型 ID。');
   persist();
   if(!offline&&state?.cloud?.[channel.value])readModelList(false);
@@ -205,19 +205,116 @@
   }
   log.scrollTop=log.scrollHeight;
  }
- function offline(d){
-  const movie=d.mode!=='t2i',split=d.action==='shots';
-  const vary=d.action==='vary';
-  const beats=split?['环境全景，建立空间与主光方向','中景跟随主体，保持动作连贯','细节特写，画面留白']:vary?['换一种构图，主体位置和光向与上一稿不同']:['主体明确，前后景有层次，柔和侧光'];
-  if(split&&movie&&$('chatLength').value==='60')beats.splice(2,0,'近景呈现材质和表情','侧面机位承接前一动作','全景回到场景的空间关系');
-  const shots=beats.map((b,i)=>{
-   const seconds=!movie?0:!split?d.seconds:totalTime.value==='15'&&choice.provider!=='grok'?[4,6,4][i]:Number(totalTime.value)/beats.length;
-   const rhythm=seconds<=4?'直接进入动作，固定机位，完成一个简短动作。':seconds<=8?'短暂建立画面，平稳推进，动作完成后停稳。':'先交代环境，主体动作逐渐展开，缓慢运镜，结尾自然停留。';
-   return {title:split?(i===0?'开场':i===beats.length-1?'收尾':'主体 '+i):'构图稿',seconds,
-    prompt:[d.fixed,d.brief,b,movie?'单镜 '+seconds+' 秒，保持外观一致。'+rhythm:'材质真实，边缘清晰。'].filter(Boolean).join('\n')};
+ const skillKey='zt.skills.v1';
+ let defaultsMD=[],prefs={};
+ try{prefs=JSON.parse(localStorage.getItem(skillKey))||{}}catch{}
+ function parseSkill(md){
+  const m=md.trim().match(/^# ([^\n]{1,24})\n匹配：([^\n]+)\n本地：([^\n]+)\n+([\s\S]+)$/);
+  if(!m||md.length>880||/[<>]/.test(md)||m[3].length>240||!m[4].trim())throw Error('格式应为 # 名称、匹配：关键词、本地：提示、正文，各占一行，最多 880 字。');
+  return {name:m[1],words:m[2].split(/\s+/),local:m[3].split('/'),rule:m[4],md};
+ }
+ const ready=fetch('/skills.json').then(r=>r.json()).then(list=>{
+  for(const raw of list){
+   try{defaultsMD.push(parseSkill(raw.replace(/\r/g,'')))}catch{$('skillNote').textContent='已跳过格式错误的技能'}
+  }
+ }).catch(()=>{$('skillNote').textContent='内置技能未加载，请更新工作室并刷新。'});
+ function catalog(){
+  const map=new Map(defaultsMD.map(x=>[x.name,x]));
+  for(const item of Object.values(prefs))if(item.md)map.set(item.name,parseSkill(item.md));
+  return [...map.values()];
+ }
+ function selectSkills(d){
+  const text=[d.brief,d.fixed,d.style].join(' ').toLowerCase();
+  return catalog().filter(x=>{
+   const mode=prefs[x.name]?.mode;
+   if(mode==='off'||(d.mode==='t2i'&&['动作指导','声音设计','剪辑指导'].includes(x.name)))return false;
+   return mode==='on'||(x.name==='分镜设计'&&d.action==='shots')||x.words.some(w=>w==='*'||text.includes(w.toLowerCase()));
   });
-  const actual=shots.reduce((sum,s)=>sum+s.seconds,0);
-  return {reply:vary?'本地模板的另一版，可直接修改。':split&&movie&&actual!==Number(totalTime.value)?'当前渠道仅支持偶数秒，已排为 '+actual+' 秒。':'根据当前设置整理的本地模板，可直接修改。',shots};
+ }
+ function keep(x,mode){
+  prefs={...prefs,[x.name]:{name:x.name,md:x.md,mode}};
+  try{localStorage.setItem(skillKey,JSON.stringify(prefs));$('skillNote').textContent='已保存 · '+x.name}
+  catch{$('skillNote').textContent='仅本次生效，无法写入浏览器存储'}
+ }
+ function listSkills(){
+  const box=$('skillList');box.replaceChildren();
+  for(const x of catalog()){
+   const row=el('div','',box,'wbRow'),toggle=el('button',x.name+'  ›',row,'link'),mode=el('select','',row);
+   mode.setAttribute('aria-label',x.name);
+   for(const [v,t] of [['auto','自动'],['on','常开'],['off','关闭']])mode.add(new Option(t,v));
+   mode.value=prefs[x.name]?.mode||'auto';mode.onchange=()=>keep(x,mode.value);
+   const editor=el('div','',box);editor.hidden=true;
+   toggle.onclick=()=>editor.hidden=!editor.hidden;
+   const area=el('textarea','',editor);area.value=x.md;area.rows=7;
+   el('button','保存规则',editor,'quiet').onclick=()=>{
+    try{
+     const next=parseSkill(area.value);
+     if(next.name!==x.name)throw Error('请保留技能名称，新技能请用导入。');
+     Object.assign(x,next);keep(x,mode.value);editor.hidden=true;
+    }catch(e){$('skillNote').textContent=e.message}
+   };
+  }
+ }
+ $('skillOpen').onclick=async()=>{await ready;listSkills();$('skillHub').showModal()};
+ $('skillDone').onclick=()=>$('skillHub').close();
+ $('skillReset').onclick=()=>{
+  if(!confirm('清除技能编辑、导入和开关设置？'))return;
+  prefs={};try{localStorage.removeItem(skillKey)}catch{}
+  listSkills();$('skillNote').textContent='已恢复内置技能';
+ };
+ $('skillImport').onclick=()=>$('skillFile').click();
+ $('skillFile').onchange=async e=>{
+  const file=e.target.files[0];if(!file)return;
+  try{
+   if(file.size>8192)throw Error('文件过大');
+   const x=parseSkill((await file.text()).replace(/\r/g,''));
+   if(catalog().length>=20||catalog().some(s=>s.name===x.name))throw Error('技能已存在或已达 20 个上限');
+   keep(x,'off');listSkills();
+  }catch(err){$('skillNote').textContent=err.message}
+  e.target.value='';
+ };
+ function schedule(total,n,allowed){
+  let plans=new Map([[0,[]]]);
+  const cost=a=>a.reduce((s,v)=>s+(v-total/n)**2,0);
+  for(let i=0;i<n;i++){
+   const next=new Map();
+   for(const [sum,list] of plans)for(const v of allowed){
+    const a=[...list,v],old=next.get(sum+v);
+    if(!old||cost(a)<cost(old))next.set(sum+v,a);
+   }
+   plans=next;
+  }
+  return [...plans.values()].sort((a,b)=>{
+   const delta=x=>x.reduce((s,v)=>s+v,0)-total;
+   return Math.abs(delta(a))-Math.abs(delta(b))||delta(b)-delta(a);
+  })[0];
+ }
+ function offline(d,skills){
+  const split=d.action==='shots',movie=d.mode!=='t2i';
+  const n=split?(movie&&d.total===60?6:3):1;
+  const times=split&&movie?schedule(d.total,n,d.allowed):Array(n).fill(d.seconds||0);
+  const scenes=d.brief.split(/[；。\n]+/).map(x=>x.trim()).filter(Boolean);
+  const shots=times.map((seconds,i)=>{
+   const phase=i===0?0:i===n-1?2:1;
+   const notes=skills.filter(x=>!['质量审查','声音设计'].includes(x.name)).map(x=>
+    x.local.length===1?x.local[0]:split?x.local[phase]||x.local[0]:x.local.join(''));
+   const subject=split&&scenes.length===n?scenes[i]:d.brief;
+   const view=d.action==='vary'?'更换构图，将视觉中心移至画面三分线。':'';
+   const mode=d.mode==='i2v'?'沿用首帧主体外形、背景与光向。':movie?'':'静态画面，强调构图与材质。';
+   return {title:split?'镜头 '+(i+1):'构图稿',seconds,prompt:[d.fixed,subject,mode,view,...notes].filter(Boolean).join('\n')};
+  });
+  return {reply:skills.find(x=>x.name==='声音设计')?.local.join('')||'',shots};
+ }
+ function audit(answer,d,skills){
+  const notes=['技能 · '+(skills.map(x=>x.name).join(' / ')||'无')];
+  if(d.action==='shots'&&d.mode!=='t2i'){
+   const sum=answer.shots.reduce((s,x)=>s+x.seconds,0);
+   notes.push('分镜 '+sum+' 秒'+(sum===d.total?'':'（目标 '+d.total+' 秒，差 '+Math.abs(sum-d.total)+' 秒，请剪辑时调整）'));
+   if(answer.shots.some(s=>!d.allowed.includes(s.seconds)))notes.push('有镜头时长不受当前渠道支持，请调整。');
+  }
+  if(answer.shots.some(s=>s.prompt.length>1024||/[<>]/.test(s.prompt)))notes.push('有镜头超过 1024 字或含尖括号，应用前请修改。');
+  if(d.fixed&&answer.shots.some(s=>!s.prompt.includes(d.fixed)))notes.push('请核对锁定文字。');
+  answer.reply=[...notes,answer.reply].filter(Boolean).join('\n');
  }
  function lastBrief(){
   const typed=field.value.trim()||($('askBrief')&&$('askBrief').value.trim())||project().draft;
@@ -226,28 +323,33 @@
   return last?.text||$('prompt').value.trim();
  }
  async function send(vary){
+  await ready;
   if(pending)return;
   const p=project(),ch=channel.value,id=model.value.trim(),brief=vary?lastBrief():(field.value.trim()||($('askBrief')&&$('askBrief').value.trim())),local=ch==='offline';
   if(!brief)return note('请先输入创作需求。');
   if(!local&&(!state.cloud[ch]||!state.cloud.billing||!id))return note('请填写密钥、开启手动计费并选择对话模型。');
-  if(local&&action.value==='talk'&&!vary)return note('本地模板不提供自由对话，请切换云端服务或选择整理提示词。');
+  if(local&&action.value==='talk'&&!vary)return note('本地技能不提供自由对话，请切换云端服务或选择整理提示词。');
   const historyRows=vary?p.rows.slice(-2):(!local&&$('chatContext').checked?p.rows.slice(-8):[]);
   const history=!local?historyRows.map(r=>({role:r.role,content:[r.text,...(r.shots||[]).map(s=>s.prompt)].join('\n').slice(0,2200)})):[];
   const data={channel:ch,model:id,mode:choice.mode,target:$('modelName').textContent,style:choice.style,aspect:choice.aspect,
     duration:durationRequest(),seconds:single()?selectedSeconds():0,action:vary?'vary':action.value,brief,fixed:fixed.value.trim(),history};
-  if(!local&&!confirm('向 '+channel.selectedOptions[0].text+' / '+id+' 发送本次输入、锁定文字、生成设置和 '+history.length+' 条历史消息？\n不发送原图、视频、截图或其他项目。对话可能产生费用，生成另行确认。'))return;
+  data.allowed=durations();data.total=Number(totalTime.value);
+  const skills=selectSkills(data);
+  data.skills=skills.map(x=>x.name+'：'+x.rule);
+  if(!local&&!confirm('将附带以下技能规则：'+skills.map(x=>x.name).join('、')+'。\\n'+'向 '+channel.selectedOptions[0].text+' / '+id+' 发送本次输入、锁定文字、生成设置和 '+history.length+' 条历史消息？\n不发送原图、视频、截图或其他项目。对话可能产生费用，生成另行确认。'))return;
   pending=true;note('正在整理…');if($('askStatus'))$('askStatus').textContent='正在整理…';
   const controls=[channel,model,book,field,fixed,action,timing,totalTime,$('chatModels'),$('chatKeys'),$('bringText'),$('chatGo'),$('chatVary'),$('chatDelete'),$('chatNew'),$('readModels'),$('askGo'),$('askVary'),$('askBrief')].filter(Boolean);
   controls.forEach(b=>b.disabled=true);log.inert=true;
   try{
-   const answer=local?offline(data):await post('chat',{...data,accepted:true});
+   const answer=local?offline(data,skills):await post('chat',{...data,accepted:true});
    if(data.seconds){
     if(!answer.shots.length&&answer.reply)answer.shots=[{title:'可编辑草稿',prompt:answer.reply}];
     const mismatch=answer.shots.some(s=>s.seconds&&s.seconds!==data.seconds);
     for(const s of answer.shots)s.seconds=data.seconds;
     if(mismatch)answer.reply+=' 本次按所选 '+data.seconds+' 秒应用，请核对模型写出的时间描述。';
    }
-   p.rows.push({role:'user',name:'我 · '+data.target+(data.seconds?' · '+data.seconds+' 秒':''),text:brief},{role:'assistant',name:local?'本地模板':ch+' / '+id,text:answer.reply,shots:answer.shots});
+   audit(answer,data,skills);
+   p.rows.push({role:'user',name:'我 · '+data.target+(data.seconds?' · '+data.seconds+' 秒':''),text:brief},{role:'assistant',name:local?'本地技能':ch+' / '+id,text:answer.reply,shots:answer.shots});
    if(field.value.trim()===brief){field.value='';p.draft=''}
    if($('askBrief')&&$('askBrief').value.trim()===brief)$('askBrief').value='';
    render();renderAsk(answer);persist();note('可编辑镜头卡后应用，不会自动提交。');

@@ -186,3 +186,12 @@ header {background:var(--glass);backdrop-filter:blur(18px);border-bottom:1px sol
 .preview-arrow,.preview-fullscreen-close,.zoom-reset {background:#15151ac9;color:white}
 #mixStrip .block:hover {background:var(--tone-raised)}
 :root {--line:var(--tone-line);--wb-line:var(--tone-line);--soft:var(--tone-soft)}
+#skillHub{width:min(460px,95vw);max-height:85dvh;overflow:auto;padding:20px}
+#skillHub .wbRow{justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line)}
+#skillHub textarea,#skillHub select{background:var(--panel);color:var(--ink);padding:8px;border-radius:8px;border:1px solid var(--line)}
+#skillHub textarea{width:100%;line-height:1.6}
+#skillNote,#skillOpen{color:var(--lime)}
+#skillHub .wbHead{position:sticky;top:-20px;background:var(--panel);padding:10px}
+#chatPanel[open]{overflow-y:auto}
+#chatLog{min-height:120px}
+@media(max-width:480px){#chatPanel .wbHead{flex-wrap:wrap}#chatPanel .wbHead small{display:none}}

@@ -174,10 +174,16 @@
  <small id="askStatus" role="status"></small>
  <div id="askResult"></div>
 </aside>
+<dialog id="skillHub">
+ <div class="wbHead"><h2>导演技能</h2><button class="quiet" id="skillDone">完成</button></div>
+ <p>自动匹配题材，也可指定常开或关闭。仅在本浏览器保存。云端请求会附带选中的规则。</p>
+ <div class="wbRow"><button class="quiet" id="skillImport">导入 SKILL.md</button><input hidden id="skillFile" type="file" accept=".md"><button class="link" id="skillReset">恢复内置</button></div>
+ <small id="skillNote" role="status"></small><div id="skillList"></div>
+</dialog>
 <dialog class="wb" id="chatPanel" aria-labelledby="chatHeading">
- <div class="wbHead"><div><small>DIRECTOR / 01</small><h2 id="chatHeading">对话导演</h2></div><div class="inline"><button class="link" id="chatKeys">配置密钥</button><button class="round close" aria-label="收起导演" data-icon="x"></button></div></div>
+ <div class="wbHead"><div><small>DIRECTOR / 01</small><h2 id="chatHeading">对话导演</h2></div><div class="inline"><button class="link" id="skillOpen">技能中心</button><button class="link" id="chatKeys">配置密钥</button><button class="round close" aria-label="收起导演" data-icon="x"></button></div></div>
  <div class="wbRow"><select id="chatBook" aria-label="当前项目"></select><button class="link" id="chatNew">新项目</button><button class="link" id="chatRename">改名</button><button class="link danger" id="chatDelete">移除</button></div>
- <div class="wbRow"><select id="chatProvider" aria-label="对话服务"><option value="grok">Grok</option><option value="openai">OpenAI</option><option value="deepseek">DeepSeek</option><option value="offline">本地模板</option></select>
+ <div class="wbRow"><select id="chatProvider" aria-label="对话服务"><option value="grok">Grok</option><option value="openai">OpenAI</option><option value="deepseek">DeepSeek</option><option value="offline">本地技能</option></select>
  <input id="chatModel" list="modelIds" maxlength="120" aria-label="模型 ID" placeholder="输入模型 ID"><datalist id="modelIds"></datalist><button class="link" id="readModels">读取模型</button></div>
  <select id="chatModels" aria-label="账号模型清单" hidden></select>
  <small id="chatStatus" role="status"></small>
