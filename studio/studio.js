@@ -1,4 +1,26 @@
 'use strict';
+
+(() => {
+  const key = 'zhitong.studio.theme';
+  const button = document.getElementById('themeToggle');
+  const system = matchMedia('(prefers-color-scheme: dark)');
+  let choice;
+  try { choice = localStorage.getItem(key); } catch {}
+  function render() {
+    const dark = choice === 'dark' || (choice !== 'light' && system.matches);
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    button.title = dark ? '切换到日间模式' : '切换到夜间模式';
+    button.setAttribute('aria-label', button.title);
+  }
+  button.addEventListener('click', () => {
+    choice = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    render();
+    try { localStorage.setItem(key, choice); } catch {}
+  });
+  system.addEventListener('change', render);
+  render();
+})();
+
 const $ = id => document.getElementById(id);
 const icons = {
   folder:'M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M3 10h18',

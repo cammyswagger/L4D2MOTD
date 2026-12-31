@@ -1,21 +1,21 @@
-#ltxPanel{padding:13px 14px 11px;border:1px solid #354767;border-radius:14px;background:linear-gradient(120deg,#192942,#172035)}
+#ltxPanel{padding:13px 14px 11px;border:1px solid var(--tone-raised);border-radius:14px;background:linear-gradient(120deg,var(--tone-surface),var(--tone-panel))}
 #ltxPanel>.row{margin:0}#ltxPanel>.row>label:first-child{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600}
 #ltxPanel .ltxSwitch{display:flex;gap:7px;align-items:center;font-size:12px;color:var(--soft);font-weight:400;cursor:pointer;position:relative}
 .ltxSwitch input{opacity:0;position:absolute;width:100%;cursor:pointer}
-.ltxSwitch i{width:29px;height:16px;border-radius:16px;background:#53617a;display:block;padding:3px}
+.ltxSwitch i{width:29px;height:16px;border-radius:16px;background:var(--tone-line);display:block;padding:3px}
 .ltxSwitch i:after{content:"";width:10px;height:10px;border-radius:50%;background:white;display:block}
-.ltxSwitch input:checked+i{background:var(--lime)}.ltxSwitch input:checked+i:after{background:#112239;transform:translateX(13px)}
+.ltxSwitch input:checked+i{background:var(--lime)}.ltxSwitch input:checked+i:after{background:var(--tone-panel);transform:translateX(13px)}
 .ltxSwitch input:focus-visible+i{outline:2px solid white}
-#ltxLook,.ltxRef input{font:inherit;font-size:12px;background:#0d1728;border:1px solid #39486a;color:var(--soft);border-radius:8px;padding:7px 9px}
+#ltxLook,.ltxRef input{font:inherit;font-size:12px;background:var(--tone-panel);border:1px solid var(--tone-line);color:var(--soft);border-radius:8px;padding:7px 9px}
 #ltxLook{flex:1;min-width:115px;height:34px;max-width:185px}
 
-#ltxDetails{border-top:1px solid #354767}
+#ltxDetails{border-top:1px solid var(--tone-raised)}
 #ltxDetails summary{cursor:pointer;font-size:13px;line-height:32px;color:var(--soft)}
 #ltxCount{float:right;color:var(--low);font-size:12px}
 .ltxBody{padding:3px 0 10px}
 #ltxPanel small{font-size:12px;display:block;line-height:1.6;color:var(--low)}
 .ltxAdd{display:flex;gap:6px;margin:10px 0}
-.ltxAdd button,#ltxEndPick,.ltxImage{background:#0e192b;border:1px dashed #506384;border-radius:8px;color:#d7e6ff;font-size:12px;padding:7px;flex:1}
+.ltxAdd button,#ltxEndPick,.ltxImage{background:var(--tone-panel);border:1px dashed var(--tone-line);border-radius:8px;color:var(--tone-ink);font-size:12px;padding:7px;flex:1}
 #ltxEndBox{margin:12px 0}#ltxEndBox>label{display:flex;gap:8px;font-size:13px;margin-bottom:6px}
 #ltxEndBox .row{gap:10px}
 .ltxAdd button:hover,#ltxEndPick:hover,.ltxImage:hover{border-color:var(--lime);color:var(--lime)}
@@ -29,8 +29,8 @@
 .ltxRange input{width:100%;height:16px;accent-color:var(--lime);cursor:pointer}
 .ltxRange output{font-variant-numeric:tabular-nums;color:var(--lime)}
 #ltxDialog{width:min(760px,94vw);max-height:86vh;overscroll-behavior:contain}
-#ltxDialog pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#dce9fc;padding:16px;border-radius:12px;border:1px solid #344361;background:#0b1425;font:14px/1.75 "Segoe UI","Microsoft YaHei UI",sans-serif;user-select:text}
-#ltxDialog .ltxWarn{font-size:13px;color:#ffd192;margin:6px 0}
+#ltxDialog pre{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--tone-ink);padding:16px;border-radius:12px;border:1px solid var(--tone-raised);background:var(--tone-panel);font:14px/1.75 "Segoe UI","Microsoft YaHei UI",sans-serif;user-select:text}
+#ltxDialog .ltxWarn{font-size:13px;color:var(--tone-warning);margin:6px 0}
 #ltxMeta{font-variant-numeric:tabular-nums;color:var(--lime)}
 #ltxPanel>.row>label svg{width:16px;color:var(--lime)}
 #ltxPanel [hidden]{display:none!important}
@@ -38,12 +38,12 @@
 #ltxControls .ltxSummary{margin:12px 0 0}
 .ltxSummary>div:first-child{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px}
 #ltxKind{font-size:13px;color:var(--soft);font-weight:500}
-#ltxPanel #ltxTimeline{font-size:12px;color:#a2c9f3;font-variant-numeric:tabular-nums}
+#ltxPanel #ltxTimeline{font-size:12px;color:var(--tone-accent);font-variant-numeric:tabular-nums}
 #ltxPanel #ltxTip{margin-top:4px}
-#ltxPanel #ltxAlert{color:#ffd399;margin-top:5px}
+#ltxPanel #ltxAlert{color:var(--tone-warning);margin-top:5px}
 #ltxBar{display:flex;gap:3px;margin-top:9px}
-#ltxBar span{font-size:11px;border-radius:5px;text-align:center;padding:4px 0;min-width:0;background:#548fd333;color:#badaff;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
-#ltxBar span:nth-child(even){background:#45d8c923;color:#8fe2e8}
+#ltxBar span{font-size:11px;border-radius:5px;text-align:center;padding:4px 0;min-width:0;background:var(--wash);color:var(--tone-accent);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
+#ltxBar span:nth-child(even){background:var(--wash);color:var(--tone-accent)}
 .ltxActions{display:flex;gap:10px;margin:8px 0 10px}
 #ltxPreview,#ltxReset,.ltxText button{font-size:12px;color:var(--lime)}
 #ltxReset,.ltxText button:last-child{color:var(--low)}
@@ -53,20 +53,20 @@
 .ltxBody>.row{margin-bottom:9px}
 .ltxBody label{font-size:12px}
 #ltxLook{height:32px;max-width:142px}
-.ltxRef select{font-size:12px;color:var(--soft);background:#111f34;border:0;margin:0 7px 3px 0}
+.ltxRef select{font-size:12px;color:var(--soft);background:var(--tone-panel);border:0;margin:0 7px 3px 0}
 .ltxText{gap:7px}
-#ltxStory .ltxBeat{display:grid;grid-template-columns:78px minmax(0,1fr);gap:12px;line-height:1.8;padding:12px 0;color:#dde7ff;font-size:14px;border-bottom:1px solid #344361}
+#ltxStory .ltxBeat{display:grid;grid-template-columns:78px minmax(0,1fr);gap:12px;line-height:1.8;padding:12px 0;color:var(--tone-ink);font-size:14px;border-bottom:1px solid var(--tone-raised)}
 .ltxBeat b{color:var(--lime);font-size:13px;font-variant-numeric:tabular-nums}
 .ltxScript,.ltxBeat span{white-space:pre-wrap;overflow-wrap:anywhere}
 #ltxRaw{margin:18px 0 28px}
-#ltxRaw summary{cursor:pointer;color:#abc8ed;font-size:13px}
+#ltxRaw summary{cursor:pointer;color:var(--tone-accent);font-size:13px}
 #ltxExamples{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
-#ltxExamples button{font-size:12px;color:#cddefd;background:#46689b30;border:1px solid #506d964f;border-radius:7px;padding:5px 9px}
+#ltxExamples button{font-size:12px;color:var(--tone-accent);background:var(--wash);border:1px solid var(--wash);border-radius:7px;padding:5px 9px}
 #ltxExamples button:hover{border-color:var(--lime);color:var(--lime)}
 .ltxActions:has(#ltxPreview[hidden]):has(#ltxReset[hidden]){margin:10px 0 0}
-#ltxSplit{padding:16px;border-radius:14px;border:1px solid #46738d;background:#10243c;margin:14px 0 22px}
+#ltxSplit{padding:16px;border-radius:14px;border:1px solid var(--tone-low);background:var(--tone-panel);margin:14px 0 22px}
 #ltxSplit[hidden]{display:none}
-#ltxSplit h3{margin:0;color:#b6edf7;font-size:17px}
-#ltxSplit article{border-top:1px solid #35516d;padding:12px 0;line-height:1.7;font-size:14px;color:#e8f0ff;overflow-wrap:anywhere;white-space:pre-wrap}
+#ltxSplit h3{margin:0;color:var(--tone-accent);font-size:17px}
+#ltxSplit article{border-top:1px solid var(--tone-line);padding:12px 0;line-height:1.7;font-size:14px;color:var(--tone-ink);overflow-wrap:anywhere;white-space:pre-wrap}
 #ltxSplit b{display:block;font-size:13px;color:var(--lime);margin-bottom:4px}
-#ltxSplit small,#ltxSplit p{font-size:13px;line-height:1.65;color:#bdcfea}
+#ltxSplit small,#ltxSplit p{font-size:13px;line-height:1.65;color:var(--tone-accent)}
