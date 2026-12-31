@@ -250,3 +250,68 @@ header {background:var(--glass);backdrop-filter:blur(18px);border-bottom:1px sol
 #chatPanel .shotCard input[type=file]{display:none}
 #chatPanel .shotCard .frameBar .quiet{height:32px}
 #chatPanel .shotCard .wbRow .quiet{padding:0 8px}
+
+/* Compact studio, with independent preview and editing surfaces */
+#quickControls{display:grid;grid-template-columns:1fr 1fr 1.35fr 1.2fr;gap:6px;margin:14px 0 0}
+#quickControls button{display:grid;gap:4px;justify-items:center;align-content:center;min-width:0;padding:9px 1px;border:1px solid var(--line);color:var(--ink);background:var(--tone-surface);border-radius:12px;font-size:12px;font-weight:600}
+#quickControls button small{font-size:11px;color:var(--low);font-weight:400;white-space:nowrap}
+#quickControls button:is(:hover,[aria-expanded=true]){color:var(--lime);background:var(--wash);border-color:var(--lime)}
+.optionPane{border:1px solid var(--line);border-radius:14px;margin-top:10px;padding:0 12px 14px}
+.optionPane>.field{margin-top:14px}
+#prompt{font-size:16px;line-height:1.6;min-height:95px}
+.workspace-intro .toolsBar{border-radius:16px;padding:5px;background:var(--panel);border:1px solid var(--line);gap:4px}
+.workspace-intro .toolsBar .quiet{background:transparent;color:var(--soft);padding:0 14px;border:1px solid transparent;box-shadow:none;white-space:nowrap}
+.workspace-intro .toolsBar #toCreate,.workspace-intro .toolsBar .quiet:hover{background:var(--wash);color:var(--lime);border-color:var(--line)}
+.toolsBar svg{width:18px;height:18px}
+#mode,.library{scroll-margin-top:90px}
+.section-index{display:none}
+#previewDock{overflow:hidden;border-radius:16px}
+#askSidebar{background:var(--panel)}
+@media(min-width:901px){
+ .workspace-intro{flex-wrap:wrap}
+ .monitor #stage:not(:fullscreen){height:clamp(330px,51dvh,670px)}
+ .creation.panel{align-self:start}
+ #prompt{min-height:155px}
+}
+@media(max-width:900px){
+ :root{--head:52px;--view:min(56.25vw,32dvh);--dock:calc(var(--head) + var(--view));--tools:66px;--fixedTop:calc(var(--dock) + var(--tools))}
+ html{scroll-padding-top:calc(var(--fixedTop) + 10px)}
+ body{margin:0;padding-top:var(--fixedTop)}
+ body>header{position:fixed;top:0;left:0;right:0;z-index:31;height:var(--head);background:var(--panel)}
+ body>header .top.shell{height:var(--head);width:95%}
+ header #status,.workspace-intro>div:first-child{display:none}
+ body main.shell{display:flex;flex-direction:column;width:100%;padding:8px 9px 36px;gap:10px;box-sizing:border-box}
+ main .right,main .right>.monitor{display:contents}
+ #previewDock{position:fixed;top:var(--head);left:0;width:100%;height:var(--view);background:var(--bg);z-index:30;border-radius:0}
+ #previewDock .title{position:absolute;top:6px;right:8px;left:8px;min-height:0;height:32px;background:none;border:0;padding:0;z-index:3;pointer-events:none}
+ #previewDock .title h2,#previewDock #mediaTag{display:none}
+ #previewDock .title .inline{margin-left:auto}
+ #previewDock #expand{pointer-events:auto;color:white;background:#10111799;border:0;width:32px;height:32px}
+ #previewDock #stage:not(:fullscreen){height:100%;aspect-ratio:auto;margin:0;border:0;border-radius:0}
+ #stage #empty img{display:none}
+ main .workspace-intro{position:fixed;z-index:29;top:var(--dock);left:0;width:100%;height:var(--tools);padding:0;background:var(--panel);display:block}
+ .workspace-intro .toolsBar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:100%;height:100%;padding:5px 6px;gap:2px;border-radius:0;border:0;border-bottom:1px solid var(--line)}
+ .workspace-intro .toolsBar .quiet{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;padding:0;font-size:12px;min-width:0;height:100%;border-radius:10px}
+ .creation.panel{width:100%;padding:12px;border-radius:16px}
+ #mode,.library{scroll-margin-top:0}
+ .creation #mode button{padding:8px 2px;font-size:13px;min-width:0}
+ .creation .field{margin-top:12px}
+ .creation #prompt{height:clamp(85px,13dvh,140px);min-height:72px}
+ #quickControls{margin-top:10px}
+ #details{background:var(--panel);border-radius:14px;padding:12px}
+ #chatPanel[open],#mixPanel[open],#skillHub[open],.shotZoom[open],#askSidebar:not([hidden]){
+  position:fixed;inset:auto 0 0;margin:0;width:100%;max-width:100%;height:calc(100dvh - var(--dock));max-height:calc(100dvh - var(--dock));border-radius:0;box-sizing:border-box;box-shadow:none;overflow-y:auto;overscroll-behavior:contain
+ }
+ :is(#chatPanel,#mixPanel,#skillHub,.shotZoom)::backdrop{background:transparent;backdrop-filter:none}
+ #chatPanel[open] #chatLog{min-height:100px}
+ #chatPanel .chatFoot{max-height:25dvh;overflow:auto}
+ #chatPanel .chatFoot #chatBrief{min-height:48px;height:52px}
+ #chatPanel .chatFoot .wbRow:last-child{position:sticky;bottom:0;background:var(--panel)}
+ #askSidebar:not([hidden]){z-index:35}
+ #skillHub[open] .wbHead{top:-20px}
+ #toast{z-index:55}
+}
+@media(max-width:900px) and (max-height:550px){
+ :root{--head:40px;--view:21dvh;--tools:46px}
+ .workspace-intro .toolsBar svg{display:none}
+}

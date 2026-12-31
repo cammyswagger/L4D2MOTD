@@ -647,3 +647,35 @@ subtitleButton.onclick=async()=>{
  }catch(e){toast(e.message)}finally{subtitleButton.disabled=false;subtitleButton.textContent='识别字幕'}
 };
 formView();refresh();setInterval(refresh,1800);
+
+/* Studio navigation and compact parameter panels */
+(()=>{
+ const buttons=[...document.querySelectorAll('#quickControls button')];
+ function reveal(id){
+  for(const b of buttons){
+   const active=b.dataset.pane===id;
+   b.setAttribute('aria-expanded',String(active));
+   $(b.dataset.pane).hidden=!active;
+  }
+ }
+ for(const b of buttons){
+  b.setAttribute('aria-controls',b.dataset.pane);
+  b.onclick=()=>reveal($(b.dataset.pane).hidden?b.dataset.pane:null);
+ }
+ function summaries(){
+  const label=id=>$(id).querySelector('[aria-pressed=true]')?.textContent.trim()||'';
+  const values=[{local:'本地',autodl:'AutoDL',grok:'Grok'}[choice.provider],label('style'),
+   ({wide:'16:9',tall:'9:16',square:'1:1'})[choice.aspect]+(choice.mode==='t2i'?'':' · '+choice.seconds+'s'),
+   choice.provider==='autodl'&&choice.mode!=='t2i'?'镜头导演':'优化 / 批量'];
+  buttons.forEach((b,i)=>b.querySelector('small').textContent=values[i]);
+ }
+ const watch=new MutationObserver(summaries);
+ for(const id of ['style','provider','mode','seconds','aspect','level'])watch.observe($(id),{attributes:true,subtree:true,attributeFilter:['aria-pressed']});
+ summaries();reveal(null);
+ $('toSkills').onclick=()=>$('skillOpen').click();
+ $('toWorks').onclick=()=>document.querySelector('.library').scrollIntoView({block:'start'});
+ $('toCreate').onclick=()=>{reveal(null);$('mode').scrollIntoView({block:'start'});$('prompt').focus({preventScroll:true})};
+ document.addEventListener('focusin',e=>{
+  if(e.target.closest('.optionPane'))reveal(e.target.closest('.optionPane').id);
+ });
+})();
