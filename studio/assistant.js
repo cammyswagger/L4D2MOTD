@@ -188,6 +188,13 @@
   const input=el('input','',card);input.type='file';input.hidden=true;input.accept='image/png,image/jpeg,image/webp';
   frame.onclick=()=>input.click();
   const bar=el('div','',card,'frameBar');frame.after(bar);
+  if(s.lens){
+   const guide=el('details','',card);
+   const title=el('summary',s.lens+' · 选镜理由',guide);
+   title.style.cssText='cursor:pointer;color:var(--lime);padding:6px 0;font-size:13px';
+   el('p',s.why||'按本镜内容选择构图。',guide);
+   head.after(guide);
+  }
   const hint=el('small','',card,'boardHint');bar.after(hint);
   const showError=e=>hint.textContent=e.message;
   const remove=el('button','移除首帧',bar,'link');
@@ -395,6 +402,46 @@
    .replace(/收起([^，。；]+)/g,'手里握着收好的$1')
    .replace(/回头望向/g,'侧身望着').replace(/站起身/g,'站稳');
  }
+ // Framing, subject placement, camera behaviour, dramatic purpose.
+ const lenses={
+  space:['环境全景','平视，主体偏居一侧，保留周围空间','固定机位','先交代人与环境的距离，让观众看清接下来能往哪里走。'],
+  lonely:['远景 · 留白','人物位于画面边缘，空旷环境占据大部分画幅','镜头停留','用环境的尺度压小人物，把孤独留给观众感受。'],
+  pair:['双人中景','从两人侧面平视，保留彼此之间的间隙和双方视线','固定机位','让两人的距离与身体朝向交代关系，为后续正反打建立轴线。'],
+  shoulder:['过肩近景','越过一人肩侧，前景肩线虚化，焦点落在对方脸上','在对话轴线同侧保持机位','借前景遮挡压缩空间，把注意力放在对方如何接住这句话。'],
+  detail:['细节特写','贴近动作发生的位置，焦点锁定接触点，背景虚化','机位不动','让一个细微动作暴露情绪，或让关键线索被看见。'],
+  face:['面部特写','与眼睛等高，视线方向保留少量空间，焦点落在眼睛','镜头停留在反应上','暂时排除环境干扰，让眼神和呼吸传递未说出口的话。'],
+  threat:['背侧中近景','从人物背侧取景，画面一侧留出尚未揭示的空间','缓慢向前逼近','限制观众的视野，让画外的威胁保持未知。'],
+  power:['低机位中景','从略低处仰拍，主体占据画面上部','稳定机位','用高度差强化逼近感与支配感。'],
+  fragile:['高机位全景','从斜上方俯看，主体周围保留退路的边界','固定机位','让观众看清人物处境，突出无助与受困感。'],
+  chase:['侧向全身景','从侧面看清步幅，运动方向前方留出空间','镜头与主体同向移动','保持行动方向可读，让速度与距离制造紧张。'],
+  warm:['平视近景','平视取景，保留自然的视线空间与柔和背景','镜头轻缓靠近','缩短观众与人物的心理距离，保留亲近感。'],
+  medium:['中景','平视，构图同时容纳主体与动作目标','稳定机位','让动作的起因和结果在同一个画面内可读。'],
+  object:['产品近景','略偏正面，完整保留产品轮廓和标识','固定机位','先看清产品形态，避免细节抢走主体。']
+ };
+ function directLens(beat,d,i,n){
+  const own=/过肩|大?特写|远景|全景|近景|中景|俯拍|仰拍|跟拍|固定镜头|固定机位|手持|运镜|推镜|拉镜|摇镜|一镜到底|close.up|wide shot/i;
+  if(own.test(beat+' '+(d.fixed||''))||/全程|始终|一镜到底/.test(d.brief)&&own.test(d.brief))return null;
+  const pair=/两人|二人|双方|对方|对峙|对视|争吵|争执|对话|交谈|质问|审讯|对坐/.test(d.brief);
+  if(/指尖|手指|握紧|攥紧|扳机|钥匙|门把手|按下|握住|手心|表盘|纹理|水滴/.test(beat))return 'detail';
+  if(/泪|瞳孔|眼神|眼眶|嘴唇|咬牙|屏息|愣住|沉默|回头|表情|震惊|强忍/.test(beat))return 'face';
+  if(/追逐|狂奔|飞奔|奔跑|冲刺|疾驰|逃跑/.test(beat))return 'chase';
+  if(/蜷缩|无助|被困|瘫坐|无路可退/.test(beat))return 'fragile';
+  if(/居高临下|威逼|步步紧逼|压迫|逼近对方/.test(beat))return 'power';
+  if(/孤独|独自|孤单|落寞|空无一人/.test(beat))return 'lonely';
+  if(pair&&/质问|追问|反问|回答|审讯|逼问|说[道：]|低声|对话|对峙|争吵/.test(beat))return 'shoulder';
+  if(/恐惧|紧张|悬疑|身后|脚步声|不安|潜入|警觉|跟踪/.test(beat))return 'threat';
+  if(/拥抱|依偎|温柔|微笑|安慰|重逢/.test(beat))return 'warm';
+  if(/产品|商品|香水|包装/.test(beat))return 'object';
+  if(pair&&/两人|对坐|相对|对视|面对面/.test(beat))return 'pair';
+  return i===0&&n>1?'space':'medium';
+ }
+ function lensPlan(key,mode,seconds){
+  if(!key)return {};
+  const [lens,frame,move,why]=lenses[key];
+  const motion=seconds<=3&&/缓慢|轻缓/.test(move)?'保持机位':move;
+  const direction=mode==='i2v'?'沿用首帧构图，'+motion:mode==='t2i'?lens+'，'+frame:lens+'，'+frame+'，'+motion;
+  return {lens,why,direction,framing:lens+'，'+frame};
+ }
  function offline(d,skills){
   const split=d.action==='shots',movie=d.mode!=='t2i';
   const n=split?(movie&&d.total===60?6:3):1;
@@ -402,28 +449,32 @@
   const scenes=d.brief.split(/[；。\n]+/).map(x=>x.trim()).filter(Boolean);
   const shots=times.map((seconds,i)=>{
    const phase=i===0?0:i===n-1?2:1;
-   if(d.ltx&&movie){
+   const enabled=skills.some(x=>x.name==='摄影指导');
+   if(movie&&(d.ltx||split&&enabled)){
     const parts=scenes.length===1?d.brief.split(/[，,；。]+/).filter(Boolean):scenes;
     const cut=k=>Math.ceil(k*parts.length/n);
     const group=parts.slice(cut(i),cut(i+1));
     const beat=group.join('，')||(i===0?'主体保持起始姿态':i===n-1?'主体动作放缓，停在结束姿态':'主体沿原方向继续动作');
     const first=parts[0]||d.brief;
-    const anchor=d.mode==='i2v'?'':first.split(/[，,]/)[0];
+    const anchor=d.mode==='i2v'||i===0?'':first.split(/[，,]/)[0];
     const previous=i>0?finalPose(parts[cut(i)-1]||''):'';
     const clean=x=>x?.replace(/[。！；]+$/,'');
-    const camera=!skills.some(x=>x.name==='摄影指导')||/镜头|机位|跟拍|推进|摇移/.test(d.brief)?'':i===1?'镜头平稳跟随主体':'机位稳定，主体保持在焦点内';
+    const plan=lensPlan(enabled&&directLens(beat,d,i,n),d.mode,seconds);
+    const camera=plan.direction;
     const detail=skills.find(x=>['商品摄影','灯光指导','美术指导'].includes(x.name));
     const lighting=d.mode==='t2v'&&detail?(detail.local[phase]||detail.local[0]):'';
-    const sentences=[d.fixed,previous&&previous!==beat?'画面开始时，'+previous:'',beat,camera,lighting];
-    return {title:'镜头 '+(i+1),seconds,still:[...new Set([d.fixed,anchor,previous||first].filter(Boolean))].join('，'),end:finalPose(group.at(-1)||beat),
+    const extra=d.ltx?[]:skills.filter(x=>x!==detail&&!['摄影指导','质量审查','声音设计'].includes(x.name)).map(x=>x.local[phase]||x.local[0]);
+    const sentences=[d.fixed,previous&&previous!==beat?'画面开始时，'+previous:'',beat,camera,lighting,...extra];
+    return {...plan,title:'镜头 '+(i+1),seconds,still:[...new Set([d.fixed,plan.framing,anchor,previous||first].filter(Boolean))].join('，'),end:finalPose(group.at(-1)||beat),
       prompt:[...new Set(sentences.filter(Boolean).map(clean))].join('。')+'。'};
    }
-   const notes=skills.filter(x=>!['质量审查','声音设计'].includes(x.name)).map(x=>
+   const notes=skills.filter(x=>!['质量审查','声音设计','摄影指导'].includes(x.name)).map(x=>
     x.local.length===1?x.local[0]:split?x.local[phase]||x.local[0]:x.local.join(''));
    const subject=split&&scenes.length===n?scenes[i]:d.brief;
+   const plan=lensPlan(enabled&&directLens(subject,d,i,n),d.mode,seconds);
    const view=d.action==='vary'?'更换构图，将视觉中心移至画面三分线。':'';
    const mode=d.mode==='i2v'?'沿用首帧主体外形、背景与光向。':movie?'':'静态画面，强调构图与材质。';
-   return {title:split?'镜头 '+(i+1):'构图稿',seconds,still:subject,end:movie?subject:'',prompt:[d.fixed,subject,mode,view,...notes].filter(Boolean).join('\n')};
+   return {...plan,title:split?'镜头 '+(i+1):'构图稿',seconds,still:[plan.framing,subject].filter(Boolean).join('，'),end:movie?subject:'',prompt:[d.fixed,subject,plan.direction,mode,view,...notes].filter(Boolean).join('\n')};
   });
   return {reply:skills.find(x=>x.name==='声音设计')?.local.join('')||'',shots};
  }
@@ -457,6 +508,7 @@
     duration:durationRequest(),seconds:single()?selectedSeconds():0,action:vary?'vary':action.value,brief,fixed:fixed.value.trim(),history};
   data.ltx=choice.provider==='autodl'&&choice.mode!=='t2i';data.allowed=durations();data.total=Number(totalTime.value);
   const skills=selectSkills(data);
+  data.cinematography=skills.some(x=>x.name==='摄影指导');
   data.skills=skills.map(x=>x.name+'：'+x.rule);
   if(!local&&!confirm('将附带以下技能规则：'+skills.map(x=>x.name).join('、')+'。\\n'+'向 '+channel.selectedOptions[0].text+' / '+id+' 发送本次输入、锁定文字、生成设置和 '+history.length+' 条历史消息？\n不发送原图、视频、截图或其他项目。对话可能产生费用，生成另行确认。'))return;
   pending=true;note('正在整理…');if($('askStatus'))$('askStatus').textContent='正在整理…';
