@@ -1,0 +1,18 @@
+{
+  "name": "taew2_2.safetensors",
+  "path": "safetensors/taew2_2.safetensors",
+  "sha": "9d0ef19504c0b918eb6a8efea1ed8596cf666400",
+  "size": 22848048,
+  "url": "https://api.github.com/repos/madebyollin/taehv/contents/safetensors/taew2_2.safetensors?ref=main",
+  "html_url": "https://github.com/madebyollin/taehv/blob/main/safetensors/taew2_2.safetensors",
+  "git_url": "https://api.github.com/repos/madebyollin/taehv/git/blobs/9d0ef19504c0b918eb6a8efea1ed8596cf666400",
+  "download_url": "https://raw.githubusercontent.com/madebyollin/taehv/main/safetensors/taew2_2.safetensors",
+  "type": "file",
+  "content": "",
+  "encoding": "none",
+  "_links": {
+    "self": "https://api.github.com/repos/madebyollin/taehv/contents/safetensors/taew2_2.safetensors?ref=main",
+    "git": "https://api.github.com/repos/madebyollin/taehv/git/blobs/9d0ef19504c0b918eb6a8efea1ed8596cf666400",
+    "html": "https://github.com/madebyollin/taehv/blob/main/safetensors/taew2_2.safetensors"
+  }
+}

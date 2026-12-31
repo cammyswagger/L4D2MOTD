@@ -1,0 +1,6 @@
+智统视觉工作室源码包
+打包日期：2026-12-30
+这是当前本机工作室的源码，不是完整可运行安装包。
+未包含：settings.dat、SSH 私钥、runtime、models、outputs、library、mix-assets、tools/bin 程序、日志、备份目录。
+gpu_status.py 与 setup/repair_*_upload.py 中的实例主机、端口和密钥文件名已替换为占位符。
+根目录残留的旧审查副本 index.html、studio.js 未收入；当前界面以 studio/ 为准。

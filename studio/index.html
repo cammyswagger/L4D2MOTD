@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>智统视觉 · AI 影像工作室</title>
+<link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/studio.css">
+<link rel="stylesheet" href="/director.css">
+<script defer src="/director.js"></script>
+<link rel="stylesheet" href="/workbench.css">
+<script defer src="/studio.js"></script>
+<script defer src="/assistant.js"></script>
+<script defer src="/montage.js"></script>
+</head>
+<body>
+<header><div class="top shell">
+  <div class="brand"><img src="/mark.svg" width="34" alt=""><strong>智统视觉</strong><span>ZHITONG<span>VISION</span></span></div>
+  <nav>
+    <span id="status"><i></i><span>连接中</span></span>
+    <button class="quiet" id="cloudSettings">接口与云端</button>
+    <button class="quiet" id="folder" data-icon="folder">作品目录</button>
+    <button class="round" title="使用说明" aria-label="使用说明" data-icon="help" id="help"></button>
+    <button class="round" title="退出服务" aria-label="退出服务" data-icon="power" id="quit"></button>
+  </nav>
+</div></header>
+<main class="shell">
+<div class="workspace-intro"><div><div class="eyebrow"><i></i> ZHITONG / STUDIO 02</div><h1>创作工作台</h1></div>
+<div class="toolsBar"><button class="quiet" id="openChat" data-icon="spark">对话导演</button><button class="quiet" id="openMix" data-icon="film">一键混剪</button></div></div>
+<section class="panel creation">
+  <div class="creation-heading"><span class="section-index">01</span><div><h2>创作设置</h2><small>选择模式，定义你的画面</small></div><span class="section-kicker">CREATE</span></div>
+  <div class="tabs choices" id="mode">
+    <button data-value="t2v" data-icon="film" aria-pressed="true">文生视频</button>
+    <button data-value="i2v" data-icon="picture">图生视频</button>
+    <button data-value="t2i" data-icon="image">文生图</button>
+  </div>
+  <div class="field"><label>生成方式 <small>选择适合本次作品的渠道</small></label><div class="segments choices" id="provider"><button data-value="local" aria-pressed="true"><strong>本地生成</strong><small>免费 · CPU</small></button><button data-value="autodl"><strong>AutoDL 云显卡</strong><small>租卡 · 按时长</small></button><button data-value="grok"><strong>Grok API</strong><small>图片 · 视频</small></button></div><small id="cloudHint"></small></div>
+  <section class="gpu-card" id="gpuCard" hidden><div class="row"><b>云显卡实时状态</b><button class="link" id="gpuRefresh">检测</button></div><p id="gpuSummary">等待检测</p><progress id="gpuProgress" max="100" value="0"></progress><small id="gpuModels"></small><div id="gpuRepairs"></div><div class="row"><label for="gpuRate">租卡单价（元/小时）</label><input type="number" id="gpuRate" min="0" max="1000" step="0.01" placeholder="输入实际单价"></div><button class="quiet" id="gpuReconnect">连接已就绪实例</button></section>
+  <div class="field" id="imageModelField" hidden>
+    <label>文生图模型 <small id="imageModelNote"></small></label>
+    <div class="segments choices" id="imageModel" role="group" aria-label="AutoDL 文生图模型">
+      <button type="button" data-value="z-image-turbo" aria-pressed="true"><strong>AutoDL · Z-Image Turbo</strong><small>默认 · 专用图像模型</small></button>
+      <button type="button" data-value="ltx-2.5" aria-pressed="false"><strong>AutoDL · LTX-2.5</strong><small>实验 · 单帧 PNG</small></button>
+    </div>
+  </div>
+  <div id="srcBlock" hidden>
+    <div class="row"><label>起始画面</label><button id="clearSrc" class="link" hidden>移除</button></div>
+    <button id="drop"><img id="source" hidden alt="首帧裁切预览"><span><b data-icon="upload">选择图片或拖放到这里</b><small>JPG / PNG / WebP · 支持粘贴</small></span></button>
+    <input id="pick" type="file" hidden accept="image/png,image/jpeg,image/webp">
+  </div>
+  <div class="field">
+    <div class="row"><label for="prompt" id="promptLabel">画面描述</label><span class="inline"><button class="link" data-icon="spark" id="askDirector">问导演</button><button class="link" data-icon="spark" id="sample">换个灵感</button></span></div>
+    <div class="prompt">
+      <textarea spellcheck="false" maxlength="1024" placeholder="描述主体、动作、场景和光线…" id="prompt"></textarea>
+      <div class="row"><button id="promptAsk" class="link" data-icon="spark">交给导演</button><button id="clear" class="link" title="清空提示词" data-icon="trash">清空</button><small id="count">0 / 1024</small></div>
+    </div>
+  </div>
+  <div class="field"><label>画面风格</label>
+    <div class="chips choices" id="style">
+      <button data-value="plain" aria-pressed="true">原生</button><button data-value="film">电影</button><button data-value="product">产品</button><button data-value="anime">动漫</button><button data-value="ink">水墨</button>
+    </div>
+  </div>
+  <section id="ltxPanel" class="field" hidden aria-label="镜头导演">
+    <div class="row">
+      <label for="ltxOn" data-icon="spark">镜头导演</label>
+      <label class="ltxSwitch"><input type="checkbox" id="ltxOn" checked aria-label="自动导演"><i></i><span id="ltxStatus">自动</span></label>
+    </div>
+    <div id="ltxControls">
+      <div class="ltxSummary" aria-live="polite">
+        <div><strong id="ltxKind">智能识别</strong><span id="ltxTimeline"></span></div>
+        <small id="ltxTip">写一句想法，或直接粘贴完整剧本。</small>
+        <div id="ltxBar" hidden></div>
+        <small id="ltxAlert" hidden></small>
+      </div>
+      <div id="ltxExamples" hidden><button>双人短剧</button><button>产品广告</button><button>自然风光</button></div>
+      <div class="row ltxActions">
+        <button id="ltxPreview">查看方案 <span aria-hidden="true">↗</span></button>
+        <button id="ltxReset" hidden>恢复自动</button>
+      </div>
+      <details id="ltxDetails">
+        <summary><span id="ltxDetailsTitle">参考图与画风</span><span id="ltxCount">选填</span></summary>
+        <div class="ltxBody">
+          <div class="row">
+            <label for="ltxLook">画风</label>
+            <select id="ltxLook" aria-label="提示词画风">
+              <option value="auto">自动匹配</option><option value="real">真人写实</option>
+              <option value="3d">3D 渲染</option><option value="other">保留原画风</option>
+            </select>
+          </div>
+          <small>按用途选图，系统会自动关联。只有一个角色时，无需在描述里写编号。</small>
+          <div id="ltxList"></div>
+          <div class="ltxAdd">
+            <button data-role="character">＋ 角色图</button><button data-role="scene">＋ 场景图</button><button data-role="prop">＋ 道具图</button>
+          </div>
+          <div class="row ltxText"><button id="ltxText">只添加文字参考</button><button id="ltxClearRefs" hidden>清空参考</button></div>
+          <div id="ltxEndBox" hidden>
+            <div class="row"><button id="ltxEndPick"><img id="ltxEnd" hidden alt="尾帧"><span>＋ 选择结束画面</span></button><button class="link" id="ltxEndClear" hidden>移除</button></div>
+          </div>
+          <label id="ltxWeight" hidden class="ltxRange" for="ltxStrength">参考强度<input id="ltxStrength" type="range" min=".6" max=".9" value=".6" step=".05"><output for="ltxStrength">0.60</output></label>
+        </div>
+      </details>
+    </div>
+  </section>
+  <div class="field"><div class="row"><label>画幅</label><small id="dimensions"></small></div>
+    <div class="segments choices" id="aspect">
+      <button data-value="wide" aria-pressed="true"><i class="wide"></i>16:9</button>
+      <button data-value="tall"><i class="tall"></i>9:16</button>
+      <button data-value="square"><i class="square"></i>1:1</button>
+    </div>
+  </div>
+  <div class="field" id="duration"><label>视频时长</label>
+    <div class="segments choices" id="seconds">
+      <button data-value="2" aria-pressed="true">2 秒</button><button data-value="4">4 秒</button><button data-value="5">5 秒</button><button data-value="6">6 秒</button><button data-value="8">8 秒</button><button data-value="10">10 秒</button><button data-value="12">12 秒</button><button data-value="15">15 秒</button>
+    </div>
+  </div>
+  <div class="field">
+    <div class="row"><label>生成质量</label><small id="modelName"></small></div>
+    <div class="segments choices" id="level">
+      <button data-value="draft">速览</button><button data-value="normal" aria-pressed="true">标准</button><button data-value="fine">精细</button>
+    </div>
+  </div>
+  <section id="renderSetup" hidden class="field">
+    <div class="row"><label id="renderTitle">画面优化</label><small id="renderRoute"></small></div>
+    <div class="segments" id="localPath" hidden>
+      <button type="button" id="directMode" aria-pressed="true">直接生成</button>
+      <button type="button" id="guidedMode" aria-pressed="false">先画后动</button>
+    </div>
+    <div id="firstDescription" hidden>
+      <label for="stillPrompt">首帧画面 <small>选填</small></label>
+      <textarea id="stillPrompt" maxlength="1024" rows="2" placeholder="留空沿用上方描述，也可以单独写首帧的主体和环境"></textarea>
+    </div>
+    <div class="row" id="composeRow"><label for="compose"><input type="checkbox" id="compose" checked> 补充构图与光线</label><button id="compositionView" class="link">看实际描述</button></div>
+    <details id="videoOptions">
+      <summary>运动与解码 <span id="motionLabel"></span></summary>
+      <label for="motion">运动方式<select id="motion"><option value="smooth">流畅补帧</option><option value="hold">原帧节奏</option></select></label>
+      <label id="fullRow" for="fullVae"><input type="checkbox" id="fullVae"> 完整解码 · 耗时较长</label>
+      <small>出现重影时选原帧节奏。完整解码保留更多纹理，无法修正剧情或重画五官。</small>
+    </details>
+    <small id="renderNote"></small>
+  </section>
+  <div class="row seed"><label for="seed">随机种子</label><span><input type="number" inputmode="numeric" min="0" max="2147483647" step="1" id="seed" placeholder="自动随机"><button title="随机一个种子" aria-label="随机一个种子" id="reroll" data-icon="dice"></button></span></div>
+  <div class="row batch"><label for="batch">批量生成</label><select id="batch"><option value="1">1 个</option><option value="2">2 个</option><option value="3">3 个</option></select></div>
+  <div class="submit">
+    <button id="generate" class="primary" disabled><span data-icon="spark" id="verb">生成视频</span><kbd>Ctrl ↵</kbd></button>
+    <small id="hint"></small><small id="costHint"></small>
+  </div>
+</section>
+<section class="right">
+  <div class="panel monitor">
+    <div class="row title"><h2><span class="section-index">02</span> 作品预览</h2><div class="inline"><span id="mediaTag"></span><button class="round" title="全屏查看" aria-label="全屏查看" data-icon="expand" id="expand"></button></div></div>
+    <div id="stage"><div id="empty"><img src="/mark.svg" width="40" alt=""><b>从一段描述开始</b><small>生成的图片和视频将在这里显示</small></div></div>
+    <div id="details" hidden>
+      <div class="row specs"><span id="params"></span><button id="copy" class="link" data-icon="copy">复制描述</button></div>
+      <p id="caption"></p>
+      <div class="row deliveryTools"><small id="qualityStamp"></small><div class="inline"><button id="subtitleAction" class="link" hidden>识别字幕</button><button id="handoff" class="link">交付检查</button></div></div>
+      <div class="row actions"><div class="inline"><button id="editMix" hidden class="quiet">回到时间线</button><button id="reuse" class="quiet" data-icon="repeat">复用参数</button><button id="trashSelected" class="link danger" data-icon="trash">删除作品</button></div><div class="inline"><button id="animate" class="quiet" data-icon="film">用作首帧</button><button id="continueClip" class="quiet" hidden>尾帧续拍</button><a id="save" class="quiet" data-icon="download" download>保存副本</a></div></div>
+    </div>
+  </div>
+  <section class="panel" id="tasks" hidden><div class="row title"><h2>生成队列</h2><small id="queueLabel"></small></div><div id="queue"></div></section>
+  <section class="panel library"><div class="row title"><h2><span class="section-index">03</span> 最近作品 <small id="total"></small></h2><div class="inline"><button id="mixFromLibrary" class="link">智能混剪</button><button id="stitch" class="link">拼接视频</button><button id="recycleOpen" class="link">回收区</button></div><div class="filters choices" id="filter"><button data-value="all" aria-pressed="true">全部</button><button data-value="video">视频</button><button data-value="image">图片</button></div></div><div id="history"></div></section>
+</section>
+</main>
+<aside id="askSidebar" hidden aria-labelledby="askHeading">
+ <div class="askHead"><div><small>ASK / DIRECTOR</small><h2 id="askHeading">问导演</h2></div><button class="round" id="askClose" type="button" aria-label="收起问导演" data-icon="x"></button></div>
+ <p class="askHint">只发送你输入的文字和当前生成设置。不上传作品、截图、其他项目或密钥。</p>
+ <textarea id="askBrief" maxlength="2400" rows="4" placeholder="写下这次想讨论的画面或修改要求" aria-label="问导演需求"></textarea>
+ <div class="askActions"><button class="quiet" id="askVary" type="button">换一种</button><button class="primary" id="askGo" type="button">发送</button></div>
+ <small id="askStatus" role="status"></small>
+ <div id="askResult"></div>
+</aside>
+<dialog class="wb" id="chatPanel" aria-labelledby="chatHeading">
+ <div class="wbHead"><div><small>DIRECTOR / 01</small><h2 id="chatHeading">对话导演</h2></div><div class="inline"><button class="link" id="chatKeys">配置密钥</button><button class="round close" aria-label="收起导演" data-icon="x"></button></div></div>
+ <div class="wbRow"><select id="chatBook" aria-label="当前项目"></select><button class="link" id="chatNew">新项目</button><button class="link" id="chatRename">改名</button><button class="link danger" id="chatDelete">移除</button></div>
+ <div class="wbRow"><select id="chatProvider" aria-label="对话服务"><option value="grok">Grok</option><option value="openai">OpenAI</option><option value="deepseek">DeepSeek</option><option value="offline">本地模板</option></select>
+ <input id="chatModel" list="modelIds" maxlength="120" aria-label="模型 ID" placeholder="输入模型 ID"><datalist id="modelIds"></datalist><button class="link" id="readModels">读取模型</button></div>
+ <select id="chatModels" aria-label="账号模型清单" hidden></select>
+ <small id="chatStatus" role="status"></small>
+ <div class="wbRow checks"><label><input id="chatContext" type="checkbox"> 附带本项目最近 4 轮</label><label><input id="chatSave" type="checkbox"> 本浏览器保存</label></div>
+ <div id="chatLog" aria-live="polite"></div>
+ <div class="chatFoot">
+ <div class="wbRow"><select id="chatAction" aria-label="任务"><option value="write">生成提示词</option><option value="revise">改写当前稿</option><option value="shots">拆分镜头</option><option value="talk">自由对话</option></select>
+ <button class="link" id="bringText">带入当前描述</button><button id="chatUndo" class="link" disabled>撤销应用</button></div>
+ <div class="wbRow" id="chatTiming" hidden>
+  <label id="chatTimeLabel" for="chatSeconds">视频时长</label>
+  <select id="chatSeconds" aria-label="视频时长"></select>
+  <select id="chatLength" aria-label="分镜总时长" hidden><option value="15">15 秒</option><option value="30">30 秒</option><option value="60">60 秒</option></select>
+ </div>
+ <input id="chatFixed" maxlength="300" placeholder="锁定内容 · 人物、商品、原台词（选填）" aria-label="锁定内容">
+ <textarea rows="3" id="chatBrief" maxlength="2400" placeholder="例如，为咖啡店写一条 15 秒竖屏广告，最后给品牌留白" aria-label="创作需求"></textarea>
+ <div class="wbRow"><small id="chatTarget"></small><button class="quiet" id="chatVary" type="button">换一种</button><button class="primary" id="chatGo">发送</button></div>
+ </div>
+</dialog>
+<dialog class="wb" id="mixPanel" aria-labelledby="mixHeading">
+ <div class="wbHead"><div><small>LOCAL EDIT / 02</small><h2 id="mixHeading">一键混剪</h2></div><div class="inline"><button class="link" id="mixNew">新建</button><button class="link" id="mixSave">保存清单</button><button id="mixRead" class="link">打开清单</button><input id="mixSheet" type="file" accept=".json" hidden><button class="round close" aria-label="收起混剪" data-icon="x"></button></div></div>
+ <div class="mixGrid">
+ <aside>
+  <div class="wbRow"><b>素材库</b><button id="mixImport" class="link">＋ 导入视频</button><input type="file" id="mixFiles" hidden accept=".mp4,.mov" multiple></div>
+  <small>按勾选顺序排片 · 最多 12 段 · 单段取前 180 秒</small>
+  <input id="mixFilter" type="search" placeholder="搜索标题或作品编号" aria-label="筛选视频">
+  <div id="mixPool"></div>
+  <div class="wbRow"><span id="mixPicked"></span><button class="link" id="mixNone">取消选择</button></div>
+  <small>外部素材只复制到本机 mix-assets，单文件不超过 512 MB。请确认视频与音乐的使用权。</small>
+ </aside>
+ <section>
+  <video id="mixPlayer" playsinline controls preload="metadata"></video>
+  <div class="wbRow"><b id="mixDuration">尚未选段</b><button class="link" id="mixPreview">渲染预览</button><button class="link" id="mixUndo">撤销</button></div>
+  <div id="mixStrip"></div>
+  <div id="mixTimeline"></div>
+ </section>
+ <aside>
+  <b>剪辑设置</b>
+  <div class="wbTwo">
+   <label>模板<select id="mixTemplate"><option value="product">商品展示</option><option value="talk">人物口播</option><option value="travel">旅行集锦</option><option value="company">企业宣传</option><option value="cinema">电影质感</option><option value="fast">短视频快剪</option></select></label>
+   <label>目标时长<select id="mixLength"><option>15</option><option>30</option><option>60</option></select></label>
+   <label>画幅<select id="mixAspect"><option value="tall">9:16 竖屏</option><option value="wide">16:9 横屏</option><option value="square">1:1 方形</option></select></label>
+   <label>适配<select id="mixFit"><option value="contain">完整留边</option><option value="cover">填满裁切</option></select></label>
+  </div>
+  <div class="checks"><label><input id="mixEnds" type="checkbox"> 首尾按选择顺序固定</label><label><input id="mixAll" type="checkbox"> 每份素材至少使用一次</label></div>
+  <hr>
+  <div class="wbRow"><b>声音</b><button class="link" id="mixAddMusic">导入音乐</button><input type="file" id="mixMusicFile" accept=".mp3,.m4a,.wav" hidden></div>
+  <div class="wbRow"><small id="mixMusicName">未添加配乐</small><button id="mixRemoveMusic" class="link">移除</button></div>
+  <label>配乐音量 <output id="mixVol"></output><input type="range" id="mixVolume" min="0" max="100" value="22"></label>
+  <div class="checks"><label><input type="checkbox" id="mixMute"> 静音原声</label><label><input type="checkbox" id="mixSub"> 导出时识别中文 SRT</label></div>
+  <small>保留原声时自动压低配乐。节拍匹配用于非口播模板。字幕可在作品预览中校对下载。</small>
+ </aside></div>
+ <div class="wbFoot"><div id="mixStatus" role="status">勾选视频，点击一键混剪生成可调整的时间线。</div><button class="quiet" id="mixPlan">一键混剪</button><button class="primary" id="mixExport">导出 MP4</button></div>
+</dialog>
+<dialog id="recycleDialog"><div class="row"><h2>作品回收区</h2><button class="round close" aria-label="关闭" data-icon="x"></button></div><p>删除的作品保留在本机回收区，可恢复；彻底删除后不可恢复。</p><div class="row recycle-toolbar"><small id="recycleCount"></small><button type="button" id="recycleClear" class="quiet danger" disabled>清空回收区</button></div><div id="recycleList"></div></dialog>
+<dialog id="stitchDialog"><div class="row"><h2>拼接已有视频</h2><button class="round close" aria-label="关闭" data-icon="x"></button></div><p>按播放顺序选择片段；统一画幅，保留音轨并为无声片段补静音，在本机完成。</p><div id="stitchList"></div><button class="primary" id="stitchGo">导出合成视频</button></dialog>
+<dialog id="cloudDialog">
+  <div class="row"><h2>接口与云端</h2><button class="round close" aria-label="关闭" data-icon="x"></button></div>
+  <p>本机生成不需要账号。云端生成需要开启计费并逐次确认。费用以服务商账单为准。</p>
+  <h3>AutoDL 云显卡</h3>
+  <div class="field"><label for="autodlKey">智统视觉 Worker 访问密钥</label><input id="autodlKey" type="password" autocomplete="off" placeholder="部署后设置；留空保留"></div>
+  <p><a href="https://www.autodl.com/" target="_blank" rel="noopener noreferrer">AutoDL 自选显卡</a>。先租卡、部署 Worker，再建立 SSH 私密隧道 127.0.0.1:8797，不开放公网端口。</p>
+  <h3>Grok API</h3>
+  <div class="field"><label for="grokKey">Grok API Key</label><input type="password" id="grokKey" autocomplete="off" spellcheck="false" placeholder="留空保留本机密钥"></div>
+  <p><a href="https://console.x.ai/" target="_blank" rel="noopener noreferrer">Grok 控制台</a> · Imagine Image 2.0 文生图，Imagine Video 1.5 文生视频与图生视频。仅提交生成任务时发送描述和所需首帧。</p>
+  <h3>对话模型 · 可选</h3>
+  <p>Grok 对话使用上方的密钥。其他渠道各用自己的 API Key，可仅配置常用的一家。</p>
+  <div class="field"><label for="openaiKey">OpenAI API Key</label><input id="openaiKey" type="password" autocomplete="off" placeholder="留空保留"></div>
+  <div class="field"><label for="deepseekKey">DeepSeek API Key</label><input id="deepseekKey" type="password" autocomplete="off" placeholder="留空保留"></div>
+  <p><label><input type="checkbox" id="billing"> 允许手动提交云端付费任务（每次另需确认）</label></p>
+  <p id="cloudState"></p>
+  <div class="inline"><button class="quiet" id="saveCloud">保存配置</button><button class="quiet" id="clearCloud">清除以上密钥</button></div>
+</dialog>
+<dialog id="guide">
+  <div class="row"><h2>使用智统视觉</h2><button class="round close" aria-label="关闭" data-icon="x"></button></div>
+  <h3>把一句话变成镜头</h3><p>写清主体、场景和动作，再加一句光线或运镜。每个短镜头只安排一个动作更稳定。固定种子和其余参数可以复现构图。</p>
+  <h3>从图片接着拍</h3><p>先用文生图确定构图，点「用作首帧」，再描述想看到的动作。也可直接拖入照片。图片会按画幅居中裁切，预览即实际输入。视频后续帧由模型推演，细节可能改变。</p>
+  <h3>对话导演</h3><p>选择对话服务和模型。可锁定人物或台词，生成提示词、拆分镜头，逐条应用。历史对话只在勾选后附带，发送前会单独确认。</p>
+  <h3>一键混剪</h3><p>按顺序勾选作品或导入本机素材。点击一键混剪后可调整时间线、预览再导出。下载的清单只记录剪辑信息，需保留本机素材。</p>
+  <h3>这台电脑上的速度与清晰度</h3><p id="estimate">本机使用 CPU 推理。建议先试 2 秒标准档，再提高画质和时长。生成一张标准横图实测约 7 分钟。精细档解码较慢，运行时尽量减少其他大型应用。</p>
+  <p>视频每秒生成 8 帧，含额外的结尾帧。通过运动插帧或原帧重复导出 24 帧/秒静音 MP4，横屏及竖屏导出为 720p，方形为 960 × 960。导出尺寸高于模型原始画面。图片按实际生成尺寸保存为 PNG。</p>
+  <h3>作品保存在本机</h3><p>选择云端生成时，提示词和首帧将上传给对应服务商处理；只有本机模式完全不上传。结果在 D:\codex\LumaFrame\outputs。提示词、缩略图和裁切的首帧存在 library 文件夹。关闭页面后仍会继续生成，右上角电源键可以退出本地服务。</p>
+</dialog>
+<dialog id="renderDialog"><div class="row"><h2>实际生成描述</h2><button class="round close" aria-label="关闭" data-icon="x"></button></div><div id="renderPreview"></div><p>仅在本机预览。长剧本和带引号的文字保留原文，风格选项另行追加。</p></dialog>
+<dialog id="handoffDialog">
+  <div class="row"><h2>交付检查</h2><button class="round close" aria-label="关闭" data-icon="x"></button></div>
+  <p id="deliveryModel"></p><div id="deliveryFacts"></div>
+  <p id="deliveryRisk"></p><small>发布前请检查素材权利、人物授权和平台的 AI 声明。核对单不含提示词、原图或密钥。</small>
+  <div class="inline handoffButtons"><button id="saveReport" class="quiet">保存核对单</button><button id="makeLabel" class="quiet">另存带 AI 标识的视频</button><button id="openDelivery" class="link">打开交付目录</button></div>
+  <p id="deliveryStatus" role="status"></p>
+</dialog>
+<dialog id="confirmQuit"><h2>退出智统视觉？</h2><p>已完成的作品会保留。再次双击桌面快捷方式即可启动。</p><div class="inline"><button class="quiet close">返回</button><button class="quiet" id="exit">退出服务</button></div></dialog>
+<dialog id="ltxDialog" aria-labelledby="ltxTitle">
+  <div class="row"><h2 id="ltxTitle">镜头方案</h2><button class="round close" aria-label="关闭" data-icon="x"></button></div>
+  <p id="ltxMeta"></p>
+  <section id="ltxSplit" hidden aria-label="拆分建议">
+    <h3 id="ltxSplitTitle"></h3>
+    <p id="ltxSplitNote"></p>
+    <div id="ltxSegments"></div>
+    <small>只读建议 · 不改原文、不加入队列。下方为实际整段方案。</small>
+  </section>
+  <div id="ltxStory"></div><details id="ltxRaw"><summary>查看整段实际提示词</summary><div id="ltxResult"></div></details>
+  <div class="row"><small>本机预览 · 不提交生成</small><button class="quiet" id="ltxCopy">复制提示词</button></div>
+</dialog>
+<div role="status" id="toast" hidden></div>
+</body></html>

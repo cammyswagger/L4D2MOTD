@@ -1,0 +1,253 @@
+{
+  "models/tiny.safetensors": {
+    "size": 22642926,
+    "sha256": "a870ebc6a8bc36bb4124c304341e7b258ab4010e365743fbac2dc43af98cf9b2",
+    "url": "https://huggingface.co/Kijai/WanVideo_comfy/resolve/8260d429d19fd7a72304cad059160b95d843913f/taew2_1.safetensors"
+  },
+  "models/rcm.safetensors": {
+    "size": 186946252,
+    "sha256": "1b6693d3bf6fd6cb0f504736f06c0b233122427b71b53ad38f01c921437ae8e9",
+    "url": "https://huggingface.co/Kijai/WanVideo_comfy/resolve/8260d429d19fd7a72304cad059160b95d843913f/LoRAs/rCM/Wan_2_1_T2V_1_3B_480p_rCM_lora_average_rank_64_bf16.safetensors"
+  },
+  "models/wan_vae.safetensors": {
+    "size": 253815318,
+    "sha256": "2fc39d31359a4b0a64f55876d8ff7fa8d780956ae2cb13463b0223e15148976b",
+    "url": "https://huggingface.co/Comfy-Org/Wan-2.1/resolve/ddc3310a3aea914622253a6ef0f14b114ef62f3d/split_files/vae/wan_2.1_vae.safetensors"
+  },
+  "models/wan13.gguf": {
+    "size": 1535768800,
+    "sha256": "30a44f695b4275a915810120360d6fd26152ec303c2226b5152ec33a93c380e4",
+    "url": "https://huggingface.co/samuelchristlie/Wan2.1-T2V-1.3B-GGUF/resolve/5a512b15fc35d1b67a074cfe55a591be9e9ef9b5/Wan2.1-T2V-1.3B-Q8_0.gguf"
+  },
+  "models/umt5.gguf": {
+    "size": 3655145312,
+    "sha256": "17cf97a5bbbc60a646d6105b832b6f657ce904a8a1ad970e4b59df0c67584a40",
+    "url": "https://huggingface.co/city96/umt5-xxl-encoder-gguf/resolve/b535255bee98c2b0a59ea7c0ae2dcd0c6657b3b7/umt5-xxl-encoder-Q4_K_M.gguf"
+  },
+  "models/fastwan.gguf": {
+    "size": 4210247200,
+    "sha256": "416a87e30f2328dbefd7666ac90b395ead74f443748ff31c83483ac4ac6121cc",
+    "url": "https://huggingface.co/Green-Sky/FastWan2.2-TI2V-5B-FullAttn-GGUF/resolve/3e8fe5537b1200654868aa24ea8d0f4012fb3a1e/FastWan2.2-TI2V-5B-q6_k.gguf"
+  },
+  "models/wan22_vae.safetensors": {
+    "size": 1409400960,
+    "sha256": "e40321bd36b9709991dae2530eb4ac303dd168276980d3e9bc4b6e2b75fed156",
+    "url": "https://huggingface.co/Comfy-Org/Wan-2.2/resolve/5df3a4a3ed0628002308022198249dbbbd045d09/split_files/vae/wan2.2_vae.safetensors"
+  },
+  "models/ae.safetensors": {
+    "size": 335304388,
+    "sha256": "afc8e28272cd15db3919bacdb6918ce9c1ed22e96cb12c4d5ed0fba823529e38",
+    "url": "https://huggingface.co/Comfy-Org/Z-Image-Turbo/resolve/6fc90a3b1b653e935a0d175e260736de25b84df5/split_files/vae/ae.safetensors"
+  },
+  "models/qwen.gguf": {
+    "size": 2497281120,
+    "sha256": "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597",
+    "url": "https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/a06e946bb6b655725eafa393f4a9745d460374c9/Qwen3-4B-Instruct-2507-Q4_K_M.gguf"
+  },
+  "models/zimage.gguf": {
+    "size": 3864250304,
+    "sha256": "14b375ab4f226bc5378f68f37e899ef3c2242b8541e61e2bc1aff40976086fbd",
+    "url": "https://huggingface.co/leejet/Z-Image-Turbo-GGUF/resolve/c61c0e422dc8b541b7548cf33a4ef8302b0f8085/z_image_turbo-Q4_K.gguf"
+  },
+  "runtime/libcrypto-3.dll": {
+    "size": 6060280,
+    "sha256": "2e9c9fc7863e9eeb8bc5a75b6e149425fe89e55bd6215928daeedba495baa01a"
+  },
+  "runtime/libffi-8.dll": {
+    "size": 39696,
+    "sha256": "eff52743773eb550fcc6ce3efc37c85724502233b6b002a35496d828bd7b280a"
+  },
+  "runtime/libssl-3.dll": {
+    "size": 1323768,
+    "sha256": "bb341d208efc9bd568ee39200c7fe590057a4ffc08f1553978e11cd740e0caa9"
+  },
+  "runtime/libtommath.dll": {
+    "size": 95456,
+    "sha256": "ae752c3ee3c36c5d9c299c45fca44ab1250130d6aa7908f9544a6d735c05270f"
+  },
+  "runtime/pyexpat.pyd": {
+    "size": 213216,
+    "sha256": "9f8236e40300835922004375e1994400903d706021c67d0630822d02641542a2"
+  },
+  "runtime/python.exe": {
+    "size": 106208,
+    "sha256": "fc50e7da042c5afdf66de615ddeb8aeea12bbfe098edd81b82340dbd9d8d0da6"
+  },
+  "runtime/python3.dll": {
+    "size": 73952,
+    "sha256": "8077ff03aeee45e0c74e27be7444d5daab05912072446cd6a574fc7b95d81243"
+  },
+  "runtime/python314.dll": {
+    "size": 6824160,
+    "sha256": "b197419fe856549a3615d2040de386aca089b8c4a76905079dd2fed2bad528b4"
+  },
+  "runtime/python314.zip": {
+    "size": 4167228,
+    "sha256": "d0290f279047beb72b5fa10df41d20c7ea375bf0028bdd19454def713f9a2fd9"
+  },
+  "runtime/pythonw.exe": {
+    "size": 104672,
+    "sha256": "ded23cc34eed29089e009f385faa0e94eb85d3a46d19a909a48679807cf0b73f"
+  },
+  "runtime/select.pyd": {
+    "size": 33504,
+    "sha256": "aa93f8e8ba90cddf92d27e5462794f4ee36e0b30b112167267492c08cb49d9af"
+  },
+  "runtime/sqlite3.dll": {
+    "size": 1584864,
+    "sha256": "c39b0d6e555064a36fe84a1584c770fd06aca67b754bf37747a20b2df26f602e"
+  },
+  "runtime/unicodedata.pyd": {
+    "size": 758496,
+    "sha256": "c7c354a1543d76580816ecac6b078b282ab3146c7370ea8d58b274098b33a761"
+  },
+  "runtime/vcruntime140.dll": {
+    "size": 178616,
+    "sha256": "d1f4225df2cd877dbf130d5668a021dce3f94118455ff5ec952061c30afc9ce7"
+  },
+  "runtime/vcruntime140_1.dll": {
+    "size": 50112,
+    "sha256": "a7146c08f89fe5b04541ab507cdb59ff7b44534d4ba3c668a426c6450a03434e"
+  },
+  "runtime/winsound.pyd": {
+    "size": 32992,
+    "sha256": "64742b2f1dd0d1fb1451ba291d20efd11a2ea66b86f1685e7d2bc630fdc76066"
+  },
+  "runtime/_asyncio.pyd": {
+    "size": 79584,
+    "sha256": "e0769db6f2f5aa2cdad8d2e92cfa98cbd9b69699f6b523f5073c736c73663be7"
+  },
+  "runtime/_bz2.pyd": {
+    "size": 88288,
+    "sha256": "6a85fcb38e8085ea0d11c43b2507bdbb2b493ce869b6ce0cddb1c027790b8e62"
+  },
+  "runtime/_ctypes.pyd": {
+    "size": 143584,
+    "sha256": "3e934dd40386d47440609a03dc5c6562b237641a3b88ed14ea7fde38148f62e6"
+  },
+  "runtime/_decimal.pyd": {
+    "size": 290528,
+    "sha256": "f1afa71cd986fa8c2fa0baf9c06d9c2aa706c441c0b15bc7916d9be37d3646d3"
+  },
+  "runtime/_elementtree.pyd": {
+    "size": 146144,
+    "sha256": "1de03f0426c753ff3f67ab2ceba79b0c26f5570e3cf9c9c3065b66ff9539552f"
+  },
+  "runtime/_hashlib.pyd": {
+    "size": 68832,
+    "sha256": "d6c1a2850a0c82244213342c4a033428a2ce81c77c295635b6f244d95671e5b3"
+  },
+  "runtime/_lzma.pyd": {
+    "size": 160480,
+    "sha256": "805b2ed6207e859d848aa5e2e5cf555aefdbebef4a4b914738b2d881abbba078"
+  },
+  "runtime/_multiprocessing.pyd": {
+    "size": 38624,
+    "sha256": "fc2e984d22fdd1f988046a539b5b96fb633d007a60b9192e487b472aa6e846bb"
+  },
+  "runtime/_overlapped.pyd": {
+    "size": 58080,
+    "sha256": "e6b106707d0745fa860d29371483ce97122af3fe4d3a88234e640c1c5a3132ab"
+  },
+  "runtime/_queue.pyd": {
+    "size": 36576,
+    "sha256": "e2771e7aaa765480b4be7cff81d96c8ce743c11006b89ade05f2f7036065db5c"
+  },
+  "runtime/_remote_debugging.pyd": {
+    "size": 104672,
+    "sha256": "acaa1edd7c324873735e456bebb05d7933acebb0d3414f5c7546e26e3d58acb5"
+  },
+  "runtime/_socket.pyd": {
+    "size": 88288,
+    "sha256": "6a0c05b2d54cf20ebe5acc0975cd485af88a681f88b83acaa8006b1e12794589"
+  },
+  "runtime/_sqlite3.pyd": {
+    "size": 133344,
+    "sha256": "4d2afe883ed1903443dcf84d2284c101ab43d11f66ffb834e06450035a0585ad"
+  },
+  "runtime/_ssl.pyd": {
+    "size": 193248,
+    "sha256": "0c60e5bed939f140a2e121cbb06fe4ee2e5cd02ae1e0ade26ea644059f9326ce"
+  },
+  "runtime/_uuid.pyd": {
+    "size": 28384,
+    "sha256": "6b9cbe06acffb155224e5f5c0dd02cc1761784ecbe3dcbd2cd1fb9bb95875352"
+  },
+  "runtime/_wmi.pyd": {
+    "size": 40160,
+    "sha256": "6a9bd388eac7bca294c2f4518fd818e1c99977d2969f7a62e564a78b04525b2f"
+  },
+  "runtime/_zoneinfo.pyd": {
+    "size": 51936,
+    "sha256": "c34e122879b42f3b6aa3bce31b2b22241379d746e72372bc874aba3dd5d78353"
+  },
+  "runtime/_zstd.pyd": {
+    "size": 503008,
+    "sha256": "4350b3d141131c0359e431a293f5b313ba7bad0374425d1a53e0bc34b2b22e31"
+  },
+  "bin/ffmpeg.exe": {
+    "size": 105423872,
+    "sha256": "3256173f3f8bffd7df12227c68adf68025edb1832273a9530688a7bb1ed8edec"
+  },
+  "bin/ggml-base.dll": {
+    "size": 777216,
+    "sha256": "d668ad3a5053569d6c80b8d20803089b2ce79ad4c06d89e942e5224d09427d07"
+  },
+  "bin/ggml-cpu-alderlake.dll": {
+    "size": 1035264,
+    "sha256": "67854d27bccb895cf4411fc3e54e4a122eea00b8c31e71a7c1648279ff112dfa"
+  },
+  "bin/ggml-cpu-cannonlake.dll": {
+    "size": 1085440,
+    "sha256": "b4f32990fd0f7aa0733a175a2776a0400d6f9b1a8e9e5c14dbf4df1b8a8fa656"
+  },
+  "bin/ggml-cpu-cascadelake.dll": {
+    "size": 1086464,
+    "sha256": "f9c3aeed4f1e83036d0d0fa9fd36b22f2ddb83ecef1e9846e5f7ad7afa079261"
+  },
+  "bin/ggml-cpu-haswell.dll": {
+    "size": 1040896,
+    "sha256": "3e596e50dc58665801f31fc0f9088fabfaf1bfb24669f2ea005d53dfa88fa31d"
+  },
+  "bin/ggml-cpu-icelake.dll": {
+    "size": 1086464,
+    "sha256": "8a5755bc5a0c87245da634a3f0e5b75061542107acec5489c751dab0422a78bf"
+  },
+  "bin/ggml-cpu-sandybridge.dll": {
+    "size": 1060352,
+    "sha256": "7ab3a55f01d904f5b567bc15deea82a41b1a1cc0be616953ef1c8e4d091bc259"
+  },
+  "bin/ggml-cpu-skylakex.dll": {
+    "size": 1085440,
+    "sha256": "8436af3099d5bd0dbf633d2b8a23ed260d9cfab718593680f5efe4b10045ca41"
+  },
+  "bin/ggml-cpu-sse42.dll": {
+    "size": 897024,
+    "sha256": "12f81dc1dce87c96cf1ed8600df0246057799f729a63a433ab4f9e91c2ffebff"
+  },
+  "bin/ggml-cpu-x64.dll": {
+    "size": 897536,
+    "sha256": "839508d5310e42a8b26f3b349acda6a7bcb96e8e94ed419f92af9fcab34da1bd"
+  },
+  "bin/ggml.dll": {
+    "size": 58368,
+    "sha256": "2af6ca034d9eeb4e69df1523dc309aa5b67abaa7a236ccb9d2701540a540e817"
+  },
+  "bin/sd-cli.exe": {
+    "size": 1988096,
+    "sha256": "dd2f1c444ad70de3c3433ce1c0244b9c53e9b582c1dc1704c7671adb1433ddf6"
+  },
+  "bin/sd-server.exe": {
+    "size": 4059136,
+    "sha256": "6604ad132bfbaf076b8d0b13381fe8da0a90269c06196de2866194c0194ec73f"
+  },
+  "bin/stable-diffusion.dll": {
+    "size": 39897088,
+    "sha256": "3ad5f10cde0209e30500eae7a880b26dcd960bb273c858cb93f3f65fb6b0be02"
+  },
+  "models/taew2_2.safetensors": {
+    "size": 22848048,
+    "sha256": "b84609b2a133d48434bd9636bfcb44bf05168dc436e2d3cecf26256faa1f5325",
+    "url": "https://raw.githubusercontent.com/madebyollin/taehv/fa579a9a726b0a55951998d73e309bfdf0abd342/safetensors/taew2_2.safetensors"
+  }
+}

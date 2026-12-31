@@ -1,0 +1,83 @@
+const { chromium }=require('playwright'),assert=require('node:assert/strict');
+(async()=>{
+ const browser=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true});
+ try{
+ const page=await browser.newPage({viewport:{width:1440,height:1024}});page.setDefaultTimeout(7000);
+ const errors=[];
+ page.on('pageerror',e=>{console.error(e);errors.push(e.message)});
+ page.on('dialog',d=>d.accept());
+ const base='http://127.0.0.1:18796';
+ await page.goto(base);await page.waitForSelector('#status.online');
+ await page.click('#provider [data-value=autodl]');
+ const panel=page.locator('#ltxPanel');
+ await panel.waitFor({state:'visible'});
+ const script='12秒短剧，竖版9:16。0-3秒：甲问“去哪里？” 3-6秒：乙说“看海。” 6-8秒：甲说“我也去。” 8-12秒：乙说“走吧。”';
+ await page.fill('#prompt',script);
+ await page.waitForFunction(()=>choice.seconds==='12'&&choice.aspect==='tall');
+ await page.click('#ltxPreview');await page.waitForSelector('#ltxDialog[open]');
+ assert.equal(await page.locator('.ltxBeat').count(),4);
+ assert.equal((await page.textContent('#ltxResult pre')).trim(),script);
+ await page.locator('#ltxDialog .close').click();
+ await page.click('#aspect [data-value=wide]');await page.waitForSelector('#ltxAlert:not([hidden])');
+ await page.click('#ltxReset');await page.waitForFunction(()=>choice.aspect==='tall');
+ await page.click('#mode [data-value=t2i]');
+ assert(!(await panel.isVisible()));
+ await page.click('#mode [data-value=i2v]');
+ await page.click('#level [data-value=draft]');
+ await page.click('#seconds [data-value="10"]');
+ await page.click('#ltxDetails summary');
+ const file={name:'box.png',mimeType:'image/png',buffer:Buffer.from(await page.evaluate(()=>{
+  const c=document.createElement('canvas');c.width=100;c.height=50;
+  const ctx=c.getContext('2d');ctx.fillStyle='#316897';ctx.fillRect(0,0,100,50);ctx.fillStyle='#95d8dd';ctx.fillRect(15,10,50,30);
+  return c.toDataURL('image/png').split(',')[1];
+ }),'base64')};
+ const pick=async selector=>{
+   const [chooser]=await Promise.all([page.waitForEvent('filechooser'),page.click(selector)]);
+   await chooser.setFiles(file);
+ };
+ await page.setInputFiles('#pick',file);
+ await page.waitForSelector('#source:not([hidden])');
+ await page.fill('#prompt','');
+ await page.click('#generate');
+ await page.waitForFunction(()=>state.jobs.length===1);
+ assert((await page.evaluate(()=>state.jobs[0].prompt)).includes('原图'));
+ await page.evaluate(async()=>{await post('cancel',{id:state.jobs[0].id});await refresh()});
+ for(const [i,role] of ['character','prop','scene'].entries()){
+   await pick('.ltxAdd [data-role='+role+']');
+   await page.locator('.ltxRef img').nth(i).waitFor();
+ }
+ await page.locator('.ltxRef > button:last-child').nth(1).click();
+ await page.locator('.ltxRef input').first().fill('棕色小狐狸');
+ await page.locator('.ltxRef input').last().fill('海边木桥');
+ await pick('.ltxRef:first-child .ltxImage');
+ await page.waitForSelector('.ltxRef:first-child img');
+ await pick('.ltxRef:last-child .ltxImage');
+ await page.waitForSelector('.ltxRef:last-child img');
+ await pick('#ltxEndPick');await page.waitForSelector('#ltxEnd:not([hidden])');
+ await page.selectOption('#ltxLook','3d');
+ await page.fill('#prompt','@ref1 在 @ref3 慢慢转身，跟拍，夕阳。叠化到 全景，狐狸离开木桥，固定机位');
+ await panel.screenshot({path:__dirname+'/director-test.png'});
+ await page.click('#ltxPreview');
+ await page.waitForSelector('#ltxDialog[open]');
+ const output=await page.textContent('#ltxResult');
+ for(const phrase of ['@ref1','@ref3','background','pic1','三维渲染','叠化到','衔接至尾帧','引导强度 1.0'])assert(output.includes(phrase),phrase);
+ assert(!output.includes('real human skin texture'));
+ await page.locator('#ltxDialog .close').click();
+ await page.click('#generate');
+ await page.waitForFunction(()=>state.jobs.length===1);
+ const job=await page.evaluate(()=>state.jobs[0]);
+ assert.equal(job.ltx.msr,2);assert.deepEqual(job.ltx.segments,[10]);assert(job.ltx.end);
+ assert(!JSON.stringify(job).includes('base64'));
+ await page.click('#ltxEndClear');
+ await page.evaluate(()=>restore(state.jobs[0]));
+ assert.equal(await page.locator('.ltxRef img').count(),2);assert(await page.isVisible('#ltxEnd'));
+ await page.click('#ltxOn');
+ assert(!(await page.isVisible('#ltxControls')));assert.equal(await page.evaluate(()=>director.settings()),false);
+ await page.click('#ltxOn');
+ await page.setViewportSize({width:390,height:850});
+ assert(await page.evaluate(()=>document.querySelector('#ltxPanel').scrollWidth<=document.querySelector('#ltxPanel').clientWidth+1));
+ await page.evaluate(async()=>{await post('cancel',{id:state.jobs[0].id});await post('exit')});
+ assert.deepEqual(errors,[]);
+ console.log('PASS timed script, automatic settings, manual preference, first-frame-only, preview, controls, refs, end frame, queue, reuse, toggle, narrow screen, cancel (isolated server)');
+ }finally{await browser.close()}
+})().catch(err=>{console.error(err);process.exitCode=1});

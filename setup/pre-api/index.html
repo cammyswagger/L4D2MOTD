@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>映帧 · 本地影像工作室</title>
+<link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/studio.css">
+<script defer src="/studio.js"></script>
+</head>
+<body>
+<header><div class="top shell">
+  <div class="brand"><img src="/mark.svg" width="34" alt=""><strong>映帧</strong><span>LUMA<span>FRAME</span></span></div>
+  <nav>
+    <span id="status"><i></i><span>连接中</span></span>
+    <button class="quiet" id="folder" data-icon="folder">作品目录</button>
+    <button class="round" title="使用说明" aria-label="使用说明" data-icon="help" id="help"></button>
+    <button class="round" title="退出服务" aria-label="退出服务" data-icon="power" id="quit"></button>
+  </nav>
+</div></header>
+<main class="shell">
+<section class="panel creation">
+  <div class="tabs choices" id="mode">
+    <button data-value="t2v" data-icon="film" aria-pressed="true">文生视频</button>
+    <button data-value="i2v" data-icon="picture">图生视频</button>
+    <button data-value="t2i" data-icon="image">文生图</button>
+  </div>
+  <div id="srcBlock" hidden>
+    <div class="row"><label>起始画面</label><button id="clearSrc" class="link" hidden>移除</button></div>
+    <button id="drop"><img id="source" hidden alt="首帧裁切预览"><span><b data-icon="upload">选择图片或拖放到这里</b><small>JPG / PNG / WebP · 支持粘贴</small></span></button>
+    <input id="pick" type="file" hidden accept="image/png,image/jpeg,image/webp">
+  </div>
+  <div class="field">
+    <div class="row"><label for="prompt" id="promptLabel">画面描述</label><button class="link" data-icon="spark" id="sample">换个灵感</button></div>
+    <div class="prompt">
+      <textarea spellcheck="false" maxlength="900" placeholder="描述主体、动作、场景和光线…" id="prompt"></textarea>
+      <div class="row"><button id="clear" class="link" title="清空提示词" data-icon="trash">清空</button><small id="count">0 / 900</small></div>
+    </div>
+  </div>
+  <div class="field"><label>画面风格</label>
+    <div class="chips choices" id="style">
+      <button data-value="plain" aria-pressed="true">原生</button><button data-value="film">电影</button><button data-value="product">产品</button><button data-value="anime">动漫</button><button data-value="ink">水墨</button>
+    </div>
+  </div>
+  <div class="field"><div class="row"><label>画幅</label><small id="dimensions"></small></div>
+    <div class="segments choices" id="aspect">
+      <button data-value="wide" aria-pressed="true"><i class="wide"></i>16:9</button>
+      <button data-value="tall"><i class="tall"></i>9:16</button>
+      <button data-value="square"><i class="square"></i>1:1</button>
+    </div>
+  </div>
+  <div class="field" id="duration"><label>视频时长</label>
+    <div class="segments choices" id="seconds">
+      <button data-value="2" aria-pressed="true">2 秒</button><button data-value="4">4 秒</button><button data-value="6">6 秒</button>
+    </div>
+  </div>
+  <div class="field">
+    <div class="row"><label>生成质量</label><small id="modelName"></small></div>
+    <div class="segments choices" id="level">
+      <button data-value="draft">速览</button><button data-value="normal" aria-pressed="true">标准</button><button data-value="fine">精细</button>
+    </div>
+  </div>
+  <div class="row seed"><label for="seed">随机种子</label><span><input type="number" inputmode="numeric" min="0" max="2147483647" step="1" id="seed" placeholder="自动随机"><button title="随机一个种子" aria-label="随机一个种子" id="reroll" data-icon="dice"></button></span></div>
+  <div class="submit">
+    <button id="generate" class="primary" disabled><span data-icon="spark" id="verb">生成视频</span><kbd>Ctrl ↵</kbd></button>
+    <small id="hint"></small>
+  </div>
+</section>
+<section class="right">
+  <div class="panel monitor">
+    <div class="row title"><h2>作品预览</h2><div class="inline"><span id="mediaTag"></span><button class="round" title="全屏查看" aria-label="全屏查看" data-icon="expand" id="expand"></button></div></div>
+    <div id="stage"><div id="empty"><img src="/mark.svg" width="40" alt=""><b>从一段描述开始</b><small>生成的图片和视频将在这里显示</small></div></div>
+    <div id="details" hidden>
+      <div class="row specs"><span id="params"></span><button id="copy" class="link" data-icon="copy">复制描述</button></div>
+      <p id="caption"></p>
+      <div class="row actions"><button id="reuse" class="quiet" data-icon="repeat">复用参数</button><div class="inline"><button id="animate" class="quiet" data-icon="film">用作首帧</button><a id="save" class="quiet" data-icon="download" download>保存副本</a></div></div>
+    </div>
+  </div>
+  <section class="panel" id="tasks" hidden><div class="row title"><h2>生成队列</h2><small id="queueLabel"></small></div><div id="queue"></div></section>
+  <section class="panel library"><div class="row title"><h2>最近作品 <small id="total"></small></h2><div class="filters choices" id="filter"><button data-value="all" aria-pressed="true">全部</button><button data-value="video">视频</button><button data-value="image">图片</button></div></div><div id="history"></div></section>
+</section>
+</main>
+<dialog id="guide">
+  <div class="row"><h2>使用映帧</h2><button class="round close" aria-label="关闭" data-icon="x"></button></div>
+  <h3>把一句话变成镜头</h3><p>写清主体、场景和动作，再加一句光线或运镜。每个短镜头只安排一个动作更稳定。固定种子和其余参数可以复现构图。</p>
+  <h3>从图片接着拍</h3><p>先用文生图确定构图，点「用作首帧」，再描述想看到的动作。也可直接拖入照片。图片会按画幅居中裁切，预览即实际输入。视频后续帧由模型推演，细节可能改变。</p>
+  <h3>这台电脑上的速度与清晰度</h3><p id="estimate">本机使用 CPU 推理。建议先试 2 秒标准档，再提高画质和时长。生成一张标准横图实测约 7 分钟。精细档解码较慢，运行时尽量减少其他大型应用。</p>
+  <p>视频每秒生成 8 帧，含额外的结尾帧。通过运动插帧导出 24 帧/秒静音 MP4，横屏及竖屏导出为 720p，方形为 960 × 960。导出尺寸高于模型原始画面。图片按实际生成尺寸保存为 PNG。</p>
+  <h3>文件只留在电脑上</h3><p>结果在 D:\codex\LumaFrame\outputs。提示词、缩略图和裁切的首帧存在 library 文件夹。关闭页面后仍会继续生成，右上角电源键可以退出本地服务。</p>
+</dialog>
+<dialog id="confirmQuit"><h2>退出映帧？</h2><p>已完成的作品会保留。再次双击桌面快捷方式即可启动。</p><div class="inline"><button class="quiet close">返回</button><button class="quiet" id="exit">退出服务</button></div></dialog>
+<div role="status" id="toast" hidden></div>
+</body></html>
