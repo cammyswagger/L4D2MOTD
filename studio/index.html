@@ -32,7 +32,7 @@
 </div></header>
 <main class="shell">
 <div class="workspace-intro"><div><div class="eyebrow"><i></i> ZHITONG / STUDIO 02</div><h1>创作工作台</h1></div>
-<div class="toolsBar"><button class="quiet" id="openChat" data-icon="spark">对话导演</button><button class="quiet" id="openMix" data-icon="film">一键混剪</button></div></div>
+<div class="toolsBar"><button class="quiet" id="openChat" data-icon="spark">分镜画布</button><button class="quiet" id="openMix" data-icon="film">一键混剪</button></div></div>
 <section class="panel creation">
   <div class="creation-heading"><span class="section-index">01</span><div><h2>创作设置</h2><small>选择模式，定义你的画面</small></div><span class="section-kicker">CREATE</span></div>
   <div class="tabs choices" id="mode">
@@ -181,15 +181,15 @@
  <small id="skillNote" role="status"></small><div id="skillList"></div>
 </dialog>
 <dialog class="wb" id="chatPanel" aria-labelledby="chatHeading">
- <div class="wbHead"><div><small>DIRECTOR / 01</small><h2 id="chatHeading">对话导演</h2></div><div class="inline"><button class="link" id="skillOpen">技能中心</button><button class="link" id="chatKeys">配置密钥</button><button class="round close" aria-label="收起导演" data-icon="x"></button></div></div>
- <div class="wbRow"><select id="chatBook" aria-label="当前项目"></select><button class="link" id="chatNew">新项目</button><button class="link" id="chatRename">改名</button><button class="link danger" id="chatDelete">移除</button></div>
+ <div class="wbHead"><div><small>DIRECTOR / 01</small><h2 id="chatHeading">分镜画布</h2></div><div class="inline"><button class="link" id="skillOpen">技能中心</button><button class="link" id="chatKeys">配置密钥</button><button class="round close" aria-label="收起导演" data-icon="x"></button></div></div>
+ <details id="boardSettings"><summary>项目与模型设置</summary><div class="wbRow"><select id="chatBook" aria-label="当前项目"></select><button class="link" id="chatNew">新项目</button><button class="link" id="chatRename">改名</button><button class="link danger" id="chatDelete">移除</button></div>
  <div class="wbRow"><select id="chatProvider" aria-label="对话服务"><option value="grok">Grok</option><option value="openai">OpenAI</option><option value="deepseek">DeepSeek</option><option value="offline">本地技能</option></select>
  <input id="chatModel" list="modelIds" maxlength="120" aria-label="模型 ID" placeholder="输入模型 ID"><datalist id="modelIds"></datalist><button class="link" id="readModels">读取模型</button></div>
  <select id="chatModels" aria-label="账号模型清单" hidden></select>
- <small id="chatStatus" role="status"></small>
+
  <div class="wbRow checks"><label><input id="chatContext" type="checkbox"> 附带本项目最近 4 轮</label><label><input id="chatSave" type="checkbox"> 本浏览器保存</label></div>
- <div id="chatLog" aria-live="polite"></div>
- <div class="chatFoot">
+ </details><small id="chatStatus" role="status"></small><div id="chatLog" aria-live="polite"></div>
+ <div class="chatFoot"><button id="newShot" class="quiet">＋ 添加镜头</button>
  <div class="wbRow"><select id="chatAction" aria-label="任务"><option value="write">生成提示词</option><option value="revise">改写当前稿</option><option value="shots">拆分镜头</option><option value="talk">自由对话</option></select>
  <button class="link" id="bringText">带入当前描述</button><button id="chatUndo" class="link" disabled>撤销应用</button></div>
  <div class="wbRow" id="chatTiming" hidden>

@@ -195,3 +195,58 @@ header {background:var(--glass);backdrop-filter:blur(18px);border-bottom:1px sol
 #chatPanel[open]{overflow-y:auto}
 #chatLog{min-height:120px}
 @media(max-width:480px){#chatPanel .wbHead{flex-wrap:wrap}#chatPanel .wbHead small{display:none}}
+
+/* Storyboard workspace */
+#chatPanel[open]{width:100vw;height:100dvh;max-width:100vw;max-height:100dvh;border:0;border-radius:0;padding:14px 22px;gap:8px;overflow:hidden;background:var(--panel)}
+#chatPanel>.wbHead{padding-bottom:8px}
+#chatPanel>.wbHead small{display:none}
+#boardSettings{overflow:auto;flex:none;max-height:27dvh}
+#boardSettings summary{cursor:pointer;font-size:13px;color:var(--soft)}
+#boardSettings .wbRow{margin:6px 0;flex-wrap:wrap}
+#chatStatus{position:absolute;top:58px;right:25px;max-width:50%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#chatLog{flex:1 1 auto;min-height:0;padding:18px;background:radial-gradient(var(--line) .8px,transparent 1px) 0 0/18px 18px,var(--bg)}
+#chatLog .msg{background:var(--panel);border:1px solid var(--line);padding:12px 16px}
+#chatLog .userMsg{width:fit-content;max-width:85%;margin-left:auto;background:var(--wash)}
+.shotStrip{display:flex;align-items:stretch;overflow:auto;gap:32px;padding:5px 0 14px;scroll-snap-type:x proximity}
+.shotStrip:empty{display:none}
+.shotStrip .shotCard{flex:0 0 min(355px,100%);min-width:0;scroll-snap-align:start;cursor:zoom-in;position:relative;background:var(--surface,var(--tone-surface));border:1px solid var(--line);border-radius:16px;padding:14px;box-sizing:border-box}
+.shotStrip .shotCard:hover{border-color:var(--lime)}
+.shotStrip .shotCard:not(:last-child):after{content:'→';position:absolute;right:-28px;top:45%;font-size:22px;color:var(--lime)}
+.shotCard .framePick{width:100%;height:132px;display:grid;place-items:center;margin:10px 0 4px;padding:0;overflow:hidden;border:1px dashed var(--tone-line);background:var(--bg);border-radius:10px;color:var(--lime)}
+.framePick img{width:100%;height:100%;object-fit:contain;min-height:0}
+.shotCard .frameBar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.shotCard input:not([hidden]),.shotCard textarea,.shotCard select{width:100%;min-width:0;background:var(--panel);color:var(--ink);border:1px solid var(--line);padding:9px;border-radius:8px;margin-top:6px;font:inherit;font-size:13px}
+.shotCard .wbRow{flex-wrap:wrap;gap:8px}
+.shotCard .boardHint{display:block;color:var(--lime)}
+.shotZoom{width:min(1120px,96vw);max-width:96vw;max-height:94dvh;overflow:auto;background:var(--panel);padding:20px}
+.shotZoom .shotCard>b{display:none}
+.shotZoom .shotCard textarea{height:32dvh;font-size:17px;line-height:1.7;resize:vertical}
+.shotZoom .framePick{height:24dvh}
+.shotZoom .wbRow{display:flex;align-items:center}
+.shotZoom .wbHead{position:sticky;top:-20px;z-index:2;background:var(--panel);padding:12px 0;display:flex}
+#chatPanel .chatFoot{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;flex:none;width:min(1160px,100%);margin:auto;max-height:35dvh;overflow:auto;padding-bottom:env(safe-area-inset-bottom)}
+#chatPanel .chatFoot #chatBrief{width:100%;height:74px;font-size:15px;order:-1;resize:vertical}
+#chatPanel .chatFoot #chatFixed{flex:1;min-width:150px}
+#chatPanel .chatFoot .wbRow:last-child{margin-left:auto}
+#chatPanel #chatGo{width:auto;padding:0 22px}
+@media(max-width:760px){
+ #chatPanel[open]{padding:8px;gap:5px}
+ #chatPanel h2{font-size:16px}
+ #chatPanel .wbHead .inline{gap:8px}
+ #chatPanel #chatLog{padding:5px}
+ #chatPanel #chatLog .msg{padding:8px}
+ #chatPanel .chatFoot{gap:4px 8px;max-height:34dvh}
+ #chatPanel .chatFoot #chatBrief{height:56px;font-size:16px}
+ #chatPanel .chatFoot .wbRow{gap:5px}
+ #chatPanel #chatTarget{display:none}
+ #chatPanel #chatStatus{top:52px;right:10px}
+ .shotStrip .shotCard{padding:10px}
+ .shotZoom{padding:12px}
+}
+#chatPanel .shotCard textarea{height:105px}
+#chatPanel .frameBar button[hidden]{display:none}
+#chatPanel .chatFoot .wbRow select{width:auto}
+#chatPanel .shotCard .framePick{display:flex;justify-content:center;align-items:center}
+#chatPanel .shotCard input[type=file]{display:none}
+#chatPanel .shotCard .frameBar .quiet{height:32px}
+#chatPanel .shotCard .wbRow .quiet{padding:0 8px}

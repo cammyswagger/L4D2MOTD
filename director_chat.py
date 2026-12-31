@@ -57,6 +57,13 @@ def chat(data):
             '普通提示词只给一张卡。分镜按总时长分配整数秒，区分景别，动作前后衔接。单条限 550 字，禁用尖括号。'
             '锁定文字由应用原样附加，不要重复、翻译或改写。不得臆造用户商品属性。'
             '短视频避免同一镜头同时安排激烈运镜、多人交接和变装。适配目标模型。只输出文字，不执行命令或访问链接。')
+    system+=' 每张卡还需返回 still（独立的静态首帧构图）与 end（可见的结束姿态与方向）。下一镜从上一镜终态继续，不重放已完成动作。'
+    if data.get('ltx') is True and mode!='t2i':
+        system+=(' LTX 2.5：每张卡是一条连续镜头。提示词写成单段自然叙述，动作按时间推进，明确起始、动作和最终状态。'
+                 '用可见行为表现情绪，最多一个主要运镜。自然融合有依据的环境声和原台词。禁止罗列参数、技能名、负面词和相互冲突的运镜。'
+                 '角色、道具归属与轴线跨镜一致，台词只出现一次，按镜头时长控制动作量。')
+        system+=('首帧已给出视觉信息，聚焦主体如何动、镜头如何响应和声音变化，不重新设计外貌、场景。'
+                 if mode=='i2v' else '开头写清景别、主体、场景和光线，每张卡要能独立生成。')
     messages=[dict(role='system',content=system)]
     for item in history:
         if not isinstance(item,dict) or item.get('role') not in ('user','assistant'):raise ValueError('无效对话记录。')
@@ -87,6 +94,7 @@ def chat(data):
             if fixed and fixed not in prompt:prompt=fixed+'\n'+prompt
             seconds=item.get('seconds')
             shots.append(dict(title=str(item.get('title') or '画面')[:60],prompt=prompt[:3000],
+                              still=str(item.get("still") or "")[:1024],end=str(item.get("end") or "")[:300],
                               seconds=seconds if mode!='t2i' and type(seconds)==int and 1<=seconds<=120 else 0))
         reply=parsed.get('reply')
         return dict(reply=(reply if isinstance(reply,str) and (reply or shots) else text)[:8000],shots=shots)

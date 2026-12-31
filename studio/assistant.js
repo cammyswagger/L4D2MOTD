@@ -164,6 +164,103 @@
   panel.close();
   window.openMontage({mix:{cuts:timeline,template:'cinema',fit:'contain',aspect:chosen[0].job.aspect,length:len<=15?15:len<=30?30:60,volume:22}});
  }
+ const frames=new WeakMap();
+ async function lastFrame(job){
+  const v=document.createElement('video');
+  v.muted=true;v.preload='auto';
+  try{
+   await new Promise((resolve,reject)=>{
+    const timer=setTimeout(()=>reject(Error('读取视频超时')),12000);
+    v.onerror=()=>{clearTimeout(timer);reject(Error('视频无法读取'))};
+    v.onloadedmetadata=()=>{v.currentTime=Math.max(0,v.duration-0.015)};
+    v.onseeked=()=>{clearTimeout(timer);resolve()};
+    v.src='/file/'+encodeURIComponent(job.file);
+   });
+   const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;
+   c.getContext('2d').drawImage(v,0,0);
+   return await new Promise(resolve=>c.toBlob(resolve,'image/png'));
+  }finally{v.removeAttribute('src');v.load()}
+ }
+ function boardTools(card,s,previous,area){
+  const head=card.querySelector('b');
+  const frame=el('button','＋  添加首帧',card,'framePick');
+  head.after(frame);
+  const input=el('input','',card);input.type='file';input.hidden=true;input.accept='image/png,image/jpeg,image/webp';
+  frame.onclick=()=>input.click();
+  const bar=el('div','',card,'frameBar');frame.after(bar);
+  const hint=el('small','',card,'boardHint');bar.after(hint);
+  const showError=e=>hint.textContent=e.message;
+  const remove=el('button','移除首帧',bar,'link');
+  function paint(){
+   const item=frames.get(s);remove.hidden=!item;
+   if(!item){frame.textContent='＋  添加首帧';return}
+   frame.replaceChildren();const pic=el('img','',frame);pic.alt='镜头首帧';pic.src=item.url;
+   hint.textContent='首帧仅本次会话保留 · 点击可替换';
+  }
+  async function use(file){
+   if(!file||!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>32*1024*1024)throw Error('需 32 MB 内 JPG、PNG 或 WebP');
+   const bitmap=await createImageBitmap(file);bitmap.close();
+   remove.onclick();frames.set(s,{file,url:URL.createObjectURL(file)});paint();
+  }
+  remove.onclick=()=>{if(frames.has(s))URL.revokeObjectURL(frames.get(s).url);frames.delete(s);hint.textContent='';paint()};
+  input.onchange=()=>{use(input.files[0]).catch(showError);input.value=''};
+  paint();
+  const still=el('input','',card);still.placeholder='首帧构图 · 静态画面';still.value=s.still||'';still.oninput=()=>{s.still=still.value;persist()};hint.after(still);
+  const end=el('input','',card);end.placeholder='结束动作 · 供下一镜接续';end.value=s.end||'';end.oninput=()=>{s.end=end.value;persist()};area.after(end);
+  const editor=el('button','展开编辑 ↗',bar,'link');
+  function zoom(){
+   const d=el('dialog','',document.body,'shotZoom');
+   const top=el('div','',d,'wbHead');el('b',head.textContent,top);
+   el('button','完成',top,'quiet').onclick=()=>d.close();
+   const marker=document.createComment('shot');card.before(marker);d.append(card);
+   d.onclose=()=>{marker.replaceWith(card);d.remove()};
+   d.showModal();area.focus();
+  }
+  editor.onclick=zoom;
+  card.onclick=e=>{if(!card.closest('.shotZoom')&&[card,head,area].includes(e.target))zoom()};
+  function leave(){card.closest('.shotZoom')?.close()}
+  const apply=card.querySelector('.wbRow .quiet');
+  const image=el('button','生图',bar,'quiet');
+  image.onclick=()=>{
+   const text=still.value.trim()||area.value.trim();
+   if(!text||text.length>1024||/[<>]/.test(text))return showError(Error('请先精简首帧描述'));
+   leave();setChoice('mode','t2i');fill(text,0);toast('已带入文生图，请核对后点击生成图片');
+  };
+  const images=(state?.jobs||[]).filter(j=>j.status==='done'&&!j.seconds&&j.file);
+  if(images.length){
+   const pick=el('select','',card);still.before(pick);pick.add(new Option('从作品库选择首帧',''));
+   images.forEach((j,i)=>pick.add(new Option((j.prompt||j.file).slice(0,32),String(i))));
+   pick.onchange=async()=>{if(pick.value!=='')try{await use(await (await fetch('/file/'+encodeURIComponent(images[pick.value].file))).blob())}catch(e){showError(e)}};
+  }
+  if(previous){
+   el('button','接上镜动作',bar,'link').onclick=()=>{
+    if(!previous.end?.trim())return showError(Error('请先填写上一镜的结束动作'));
+    const start=previous.end.trim();
+    if(area.value.includes(start)){hint.textContent="已包含上一镜结束动作";return}
+    if(!area.value.startsWith(start)){area.value=start+' '+area.value;area.oninput()}
+    hint.textContent='已引用上一镜结束动作，请核对衔接。';
+   };
+   el('button','取上镜尾帧',bar,'link').onclick=async()=>{
+    try{
+     if(!state?.jobs)throw Error('预览未连接视频库，可手动添加首帧');
+     const j=linked(previous);if(!j)throw Error('请先在上一镜关联已生成的视频');
+     await use(await lastFrame(j));
+    }catch(e){showError(e)}
+   };
+  }
+  apply.textContent='带入工作台';
+  apply.onclick=async()=>{
+   if(!area.value.trim()||area.value.length>1024||/[<>]/.test(area.value))return showError(Error('请输入 1–1024 字且不含尖括号'));
+   const item=frames.get(s);
+   if(item){
+    const old=sourceImg;await loadSource(item.file);
+    if(sourceImg===old)return showError(Error('首帧载入失败'));
+   }else if(s.seconds)setChoice('mode','t2v');
+   else setChoice('mode','t2i');
+   leave();fill(area.value,s.seconds);
+  };
+  card.querySelector('.wbRow .link').addEventListener('click',leave);
+ }
  function render(){
   log.replaceChildren();
   if(!project().rows.length){
@@ -173,8 +270,9 @@
   for(const r of project().rows){
    const box=el('article','',log,r.role==='user'?'msg userMsg':'msg');
    el('small',r.name,box);el('p',r.text,box);
+   const strip=el('div','',box,'shotStrip');
    for(const [i,s] of (r.shots||[]).entries()){
-    const card=el('section','',box,'shotCard');
+    const card=el('section','',strip,'shotCard');
     el('b',String(i+1).padStart(2,'0')+'  '+s.title+(s.seconds?' · '+s.seconds+' 秒':''),card);
     const area=el('textarea','',card);area.value=s.prompt;area.rows=4;area.setAttribute('aria-label','编辑镜头描述');
     const attach=el('select','',card);attach.setAttribute('aria-label','关联已有视频');
@@ -193,6 +291,7 @@
     };
     el('button','复制',row,'link').onclick=async()=>{try{await navigator.clipboard.writeText(area.value);note('已复制')}catch{area.select()}};
     el('button','应用',row,'quiet').onclick=()=>fill(area.value,s.seconds);
+    boardTools(card,s,r.shots[i-1],area);
    }
    if(r.shots?.length>1){
     const total=r.shots.reduce((n,c)=>n+c.seconds,0);
@@ -204,6 +303,7 @@
    }
   }
   log.scrollTop=log.scrollHeight;
+  if(log.lastElementChild?.querySelector('.shotCard'))log.scrollTop+=log.lastElementChild.getBoundingClientRect().top-log.getBoundingClientRect().top;
  }
  const skillKey='zt.skills.v1';
  let defaultsMD=[],prefs={};
@@ -289,6 +389,12 @@
    return Math.abs(delta(a))-Math.abs(delta(b))||delta(b)-delta(a);
   })[0];
  }
+ function finalPose(beat){
+  return beat.replace(/走向([^，。；]+)/g,'停在$1前')
+   .replace(/推开([^，。；]+)/g,'$1已经打开')
+   .replace(/收起([^，。；]+)/g,'手里握着收好的$1')
+   .replace(/回头望向/g,'侧身望着').replace(/站起身/g,'站稳');
+ }
  function offline(d,skills){
   const split=d.action==='shots',movie=d.mode!=='t2i';
   const n=split?(movie&&d.total===60?6:3):1;
@@ -296,12 +402,28 @@
   const scenes=d.brief.split(/[；。\n]+/).map(x=>x.trim()).filter(Boolean);
   const shots=times.map((seconds,i)=>{
    const phase=i===0?0:i===n-1?2:1;
+   if(d.ltx&&movie){
+    const parts=scenes.length===1?d.brief.split(/[，,；。]+/).filter(Boolean):scenes;
+    const cut=k=>Math.ceil(k*parts.length/n);
+    const group=parts.slice(cut(i),cut(i+1));
+    const beat=group.join('，')||(i===0?'主体保持起始姿态':i===n-1?'主体动作放缓，停在结束姿态':'主体沿原方向继续动作');
+    const first=parts[0]||d.brief;
+    const anchor=d.mode==='i2v'?'':first.split(/[，,]/)[0];
+    const previous=i>0?finalPose(parts[cut(i)-1]||''):'';
+    const clean=x=>x?.replace(/[。！；]+$/,'');
+    const camera=!skills.some(x=>x.name==='摄影指导')||/镜头|机位|跟拍|推进|摇移/.test(d.brief)?'':i===1?'镜头平稳跟随主体':'机位稳定，主体保持在焦点内';
+    const detail=skills.find(x=>['商品摄影','灯光指导','美术指导'].includes(x.name));
+    const lighting=d.mode==='t2v'&&detail?(detail.local[phase]||detail.local[0]):'';
+    const sentences=[d.fixed,previous&&previous!==beat?'画面开始时，'+previous:'',beat,camera,lighting];
+    return {title:'镜头 '+(i+1),seconds,still:[...new Set([d.fixed,anchor,previous||first].filter(Boolean))].join('，'),end:finalPose(group.at(-1)||beat),
+      prompt:[...new Set(sentences.filter(Boolean).map(clean))].join('。')+'。'};
+   }
    const notes=skills.filter(x=>!['质量审查','声音设计'].includes(x.name)).map(x=>
     x.local.length===1?x.local[0]:split?x.local[phase]||x.local[0]:x.local.join(''));
    const subject=split&&scenes.length===n?scenes[i]:d.brief;
    const view=d.action==='vary'?'更换构图，将视觉中心移至画面三分线。':'';
    const mode=d.mode==='i2v'?'沿用首帧主体外形、背景与光向。':movie?'':'静态画面，强调构图与材质。';
-   return {title:split?'镜头 '+(i+1):'构图稿',seconds,prompt:[d.fixed,subject,mode,view,...notes].filter(Boolean).join('\n')};
+   return {title:split?'镜头 '+(i+1):'构图稿',seconds,still:subject,end:movie?subject:'',prompt:[d.fixed,subject,mode,view,...notes].filter(Boolean).join('\n')};
   });
   return {reply:skills.find(x=>x.name==='声音设计')?.local.join('')||'',shots};
  }
@@ -333,12 +455,12 @@
   const history=!local?historyRows.map(r=>({role:r.role,content:[r.text,...(r.shots||[]).map(s=>s.prompt)].join('\n').slice(0,2200)})):[];
   const data={channel:ch,model:id,mode:choice.mode,target:$('modelName').textContent,style:choice.style,aspect:choice.aspect,
     duration:durationRequest(),seconds:single()?selectedSeconds():0,action:vary?'vary':action.value,brief,fixed:fixed.value.trim(),history};
-  data.allowed=durations();data.total=Number(totalTime.value);
+  data.ltx=choice.provider==='autodl'&&choice.mode!=='t2i';data.allowed=durations();data.total=Number(totalTime.value);
   const skills=selectSkills(data);
   data.skills=skills.map(x=>x.name+'：'+x.rule);
   if(!local&&!confirm('将附带以下技能规则：'+skills.map(x=>x.name).join('、')+'。\\n'+'向 '+channel.selectedOptions[0].text+' / '+id+' 发送本次输入、锁定文字、生成设置和 '+history.length+' 条历史消息？\n不发送原图、视频、截图或其他项目。对话可能产生费用，生成另行确认。'))return;
   pending=true;note('正在整理…');if($('askStatus'))$('askStatus').textContent='正在整理…';
-  const controls=[channel,model,book,field,fixed,action,timing,totalTime,$('chatModels'),$('chatKeys'),$('bringText'),$('chatGo'),$('chatVary'),$('chatDelete'),$('chatNew'),$('readModels'),$('askGo'),$('askVary'),$('askBrief')].filter(Boolean);
+  const controls=[$('newShot'),channel,model,book,field,fixed,action,timing,totalTime,$('chatModels'),$('chatKeys'),$('bringText'),$('chatGo'),$('chatVary'),$('chatDelete'),$('chatNew'),$('readModels'),$('askGo'),$('askVary'),$('askBrief')].filter(Boolean);
   controls.forEach(b=>b.disabled=true);log.inert=true;
   try{
    const answer=local?offline(data,skills):await post('chat',{...data,accepted:true});
@@ -378,6 +500,14 @@
    $('askBrief').focus();
   }
  }
+ $('newShot').onclick=()=>{
+  if(pending)return;
+  const rows=project().rows;
+  if(!rows.at(-1)?.shots?.length)rows.push({role:'assistant',name:'分镜画布',text:'手动镜头',shots:[]});
+  const shots=rows.at(-1).shots;
+  shots.push({title:'自定义镜头',seconds:choice.mode==='t2i'?0:selectedSeconds(),prompt:field.value.trim()});
+  render();persist();const strip=log.querySelector('.msg:last-child .shotStrip');strip.scrollLeft=strip.scrollWidth;
+ };
  $('chatGo').onclick=()=>send(false);
  $('chatVary').onclick=()=>send(true);
  if($('askGo'))$('askGo').onclick=()=>{field.value=$('askBrief').value;send(false)};
@@ -389,7 +519,7 @@
   if(!state?.tools_ready)return toast('请重启工作室以加载新版服务');
   if(!pending){switchModel();renderBooks();populateTiming()}
   updateTarget();panel.showModal();log.scrollTop=log.scrollHeight;
-  if(withText&&!pending)bring();else field.focus();
+  if(withText&&!pending)bring();else if(!project().rows.length&&!matchMedia('(max-width:760px)').matches)field.focus();
  }
  $('openChat').onclick=()=>open(false);$('promptAsk').onclick=()=>open(true);
 })();
