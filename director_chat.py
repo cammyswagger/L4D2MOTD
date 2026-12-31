@@ -64,6 +64,14 @@ def chat(data):
                  '角色、道具归属与轴线跨镜一致，台词只出现一次，按镜头时长控制动作量。')
         system+=('首帧已给出视觉信息，聚焦主体如何动、镜头如何响应和声音变化，不重新设计外貌、场景。'
                  if mode=='i2v' else '开头写清景别、主体、场景和光线，每张卡要能独立生成。')
+    if data.get('cinematography') is True:
+        system+=(' 每张镜头卡额外返回 lens（景别和机位简称）、why（用一句话解释此刻要观众看谁、知道什么、产生何种感受）。'
+                 '先找每一拍的情绪变化和叙事重点，再确定景别、视点与运动。场景建立时交代空间，孤独可用远景负空间；'
+                 '双人关系先交代站位，冲突时可用过肩和同轴反打观察对方反应；情绪转折可停在眼神，隐瞒可看手部细节；'
+                 '悬疑时用遮挡与画外空间延迟揭示，动作戏优先保持运动方向。不要机械轮换镜头，不凭空增加人物。'
+                 '尊重用户已指定的机位、景别和运镜。一镜只设一个视觉重点，静止也是选择。'
+                 '将选定构图写进 still，文生图或文生视频的 prompt 写入可见的取景方式；图生视频的 prompt 保持首帧视角，仅描述兼容的动作和运镜。'
+                 '理由只写在 why，绝不混入 prompt。')
     messages=[dict(role='system',content=system)]
     for item in history:
         if not isinstance(item,dict) or item.get('role') not in ('user','assistant'):raise ValueError('无效对话记录。')
@@ -94,6 +102,7 @@ def chat(data):
             if fixed and fixed not in prompt:prompt=fixed+'\n'+prompt
             seconds=item.get('seconds')
             shots.append(dict(title=str(item.get('title') or '画面')[:60],prompt=prompt[:3000],
+                              lens=str(item.get("lens") or "")[:48],why=str(item.get("why") or "")[:180],
                               still=str(item.get("still") or "")[:1024],end=str(item.get("end") or "")[:300],
                               seconds=seconds if mode!='t2i' and type(seconds)==int and 1<=seconds<=120 else 0))
         reply=parsed.get('reply')
